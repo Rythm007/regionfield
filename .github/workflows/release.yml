@@ -23,4 +23,8 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: npm run check
+      # Trusted publishing (OIDC) is tried first. NPM_TOKEN is only for the very first
+      # publish, before the package exists on npm; delete the secret afterwards.
       - run: npm publish --provenance --access public
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

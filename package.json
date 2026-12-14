@@ -18,10 +18,10 @@
   "author": "regionfield contributors",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/2024Arda/regionfield.git"
+    "url": "git+https://github.com/Rythm007/regionfield.git"
   },
-  "homepage": "https://github.com/2024Arda/regionfield#readme",
-  "bugs": "https://github.com/2024Arda/regionfield/issues",
+  "homepage": "https://github.com/Rythm007/regionfield#readme",
+  "bugs": "https://github.com/Rythm007/regionfield/issues",
   "type": "module",
   "sideEffects": [
     "./dist/auto.js"
