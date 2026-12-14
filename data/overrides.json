@@ -7,6 +7,10 @@
     "label": "region",
     "reason": "Chile's first-level divisions are regiones; Google labels the line 'state', which Chilean forms never use."
   },
+  "CN": {
+    "remove": ["CN-HK", "CN-MO", "CN-TW"],
+    "reason": "Hong Kong, Macao and Taiwan have their own country codes and are picked as countries; mail to them from mainland China is international. Shopify leaves them out the same way."
+  },
   "CV": {
     "show": false,
     "reason": "Cape Verde addresses name the island; ISO lists municipalities, which would be the wrong thing to ask for."
@@ -43,6 +47,10 @@
     "show": false,
     "reason": "Uses the US postal system: the state line is the country's own code (PW), not one of its ISO states."
   },
+  "RO": {
+    "label": "county",
+    "reason": "Romania's județe are counties in English; ISO's category name 'Department' is a calque that Romanian forms never use."
+  },
   "SC": {
     "show": false,
     "reason": "Seychelles addresses name the island (Mahé, Praslin...); ISO lists districts, which would be the wrong thing to ask for."
@@ -55,7 +63,7 @@
     "show": true,
     "required": true,
     "label": "province",
-    "reason": "Turkish addresses end with district and province (ilçe/il), and every Turkish checkout and courier form asks for the province."
+    "reason": "Turkish addresses end with district and province (ilçe/il), and Turkish checkout and courier forms ask for the province."
   },
   "UM": {
     "show": false,
@@ -64,5 +72,10 @@
   "US": {
     "remove": ["US-UM"],
     "reason": "The US Minor Outlying Islands have their own country code (UM) and no addresses of their own under US-UM."
+  },
+  "VN": {
+    "show": false,
+    "isoCount": 63,
+    "reason": "Vietnam merged its 63 provinces into 34 on 1 July 2025 and ISO has not published the new codes yet, so the list would offer provinces that no longer exist. Optional in Google's rules and absent from Shopify's Vietnamese form."
   }
 }

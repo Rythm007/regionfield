@@ -55,8 +55,10 @@
     "test": "npm run data && node --test --test-reporter=spec \"test/unit/**/*.test.ts\"",
     "test:browser": "npm run build && node --test --test-reporter=spec \"test/browser/**/*.test.ts\"",
     "size": "node scripts/check-size.ts",
-    "check": "npm run typecheck && npm test && npm run test:browser && npm run size",
-    "prepack": "npm run build"
+    "check": "npm run format:check && npm run typecheck && npm test && npm run test:browser && npm run size",
+    "prepack": "npm run build",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "engines": {
     "node": ">=18"
@@ -65,6 +67,7 @@
     "@types/node": "22.20.8",
     "esbuild": "0.28.2",
     "playwright": "1.63.0",
+    "prettier": "3.10.3",
     "typescript": "5.9.3"
   },
   "devEngines": {

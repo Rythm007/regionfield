@@ -27,7 +27,11 @@ test('the depth most Google keys sit at wins, so a stray match one level up is i
 });
 
 test('regions Google omits are still listed when they share the type of the matched level', () => {
-  const subdivisions = [sub('ES-AN', 'Autonomous community'), sub('ES-AL', 'Province', 'ES-AN'), sub('ES-CA', 'Province', 'ES-AN')];
+  const subdivisions = [
+    sub('ES-AN', 'Autonomous community'),
+    sub('ES-AL', 'Province', 'ES-AN'),
+    sub('ES-CA', 'Province', 'ES-AN'),
+  ];
   const result = selectAddressRegions('ES', subdivisions, { sub_isoids: 'AL' });
   assert.deepEqual(result.codes, ['ES-AL', 'ES-CA']);
 });
@@ -67,7 +71,12 @@ test('a matched region nested inside a listed region is not listed twice', () =>
 });
 
 test('a tie between two levels goes to the higher level', () => {
-  const subdivisions = [sub('XX-A', 'Region'), sub('XX-B', 'Region'), sub('XX-P1', 'Province', 'XX-A'), sub('XX-P2', 'Province', 'XX-B')];
+  const subdivisions = [
+    sub('XX-A', 'Region'),
+    sub('XX-B', 'Region'),
+    sub('XX-P1', 'Province', 'XX-A'),
+    sub('XX-P2', 'Province', 'XX-B'),
+  ];
   const result = selectAddressRegions('XX', subdivisions, { sub_isoids: 'A~P2' });
   assert.deepEqual(result.codes, ['XX-A', 'XX-B']);
 });
@@ -132,9 +141,29 @@ test('without a Google label the label follows the most common kind of region in
   assert.equal(addressField({ fmt: '%S' }, ['State', 'State', 'Federal district']).label, 'state');
 });
 
-test('without a Google label a kind of region that has no label of its own gives province', () => {
-  assert.equal(addressField({ fmt: '%S' }, ['Governorate', 'Governorate']).label, 'province');
-  assert.equal(addressField({ fmt: '%S' }, []).label, 'province');
+test('kinds of region with another English name get the usual one: a German Land is a state', () => {
+  assert.equal(addressField({ fmt: '%S' }, ['Land', 'Land']).label, 'state');
+  assert.equal(addressField({ fmt: '%S' }, ['Voivodship']).label, 'province');
+  assert.equal(addressField({ fmt: '%S' }, ['Canton', 'Canton']).label, 'canton');
+  assert.equal(addressField({ fmt: '%S' }, ['Emirate']).label, 'emirate');
+  assert.equal(addressField({ fmt: '%S' }, ['Governorate', 'Governorate', 'Municipality']).label, 'governorate');
+});
+
+test('kinds of region without a label are skipped when counting: Hungary is counties', () => {
+  const types = [
+    'County',
+    'County',
+    'City with county rights',
+    'City with county rights',
+    'City with county rights',
+    'Capital city',
+  ];
+  assert.equal(addressField({ fmt: '%S' }, types).label, 'county');
+});
+
+test('a list with no labelled kind of region gives the neutral region', () => {
+  assert.equal(addressField({ fmt: '%S' }, ['Municipality', 'Quarter']).label, 'region');
+  assert.equal(addressField({ fmt: '%S' }, []).label, 'region');
 });
 
 test('an equal count of two kinds of region picks the alphabetically first for a stable result', () => {
@@ -148,6 +177,6 @@ test('the address field is hidden when the format has no region line or the list
     required: false,
     label: 'province',
   });
-  assert.deepEqual(addressField({ fmt: '%S', require: 'S' }, []), { show: false, required: false, label: 'province' });
+  assert.deepEqual(addressField({ fmt: '%S', require: 'S' }, []), { show: false, required: false, label: 'region' });
   assert.deepEqual(addressField(undefined, ['Province']), { show: false, required: false, label: 'province' });
 });

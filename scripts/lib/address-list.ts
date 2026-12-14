@@ -40,8 +40,8 @@ export interface AddressField {
   label: string;
 }
 
-/** Google's documented default for state_name_type. */
-const DEFAULT_LABEL = 'province';
+/** Label for a list none of whose kinds of region has a label of its own. */
+const DEFAULT_LABEL = 'region';
 
 export function selectAddressRegions(
   country: string,
@@ -68,17 +68,28 @@ export function addressField(rule: GoogleRule | undefined, types: readonly strin
   };
 }
 
+/** ISO kinds of region whose usual English name is another word. */
+const TYPE_LABELS: Record<string, string> = {
+  land: 'state',
+  voivodship: 'province',
+};
+
 /**
- * Google only names the region line where it differs from its default,
- * "province", so without a name we use the kind of region the list holds:
- * Colombia's departments are called departments, not provinces.
+ * Google only names the region line where it differs from its default, so
+ * without a name we use the kind of region the list holds: Colombia's
+ * departments are called departments. Kinds with no label of their own
+ * ("City with county rights") are skipped when counting, and a list with
+ * none at all gets the neutral "region".
  */
 function labelFromTypes(types: readonly string[]): string {
   const counts = new Map<string, number>();
-  for (const type of types) counts.set(type, (counts.get(type) ?? 0) + 1);
+  for (const type of types) {
+    const name = type.toLowerCase();
+    const label = TYPE_LABELS[name] ?? name;
+    if ((LABEL_TYPES as string[]).includes(label)) counts.set(label, (counts.get(label) ?? 0) + 1);
+  }
   const [mostCommon] = [...counts].sort(([a, countA], [b, countB]) => countB - countA || (a < b ? -1 : 1));
-  const candidate = mostCommon?.[0].toLowerCase();
-  return candidate !== undefined && (LABEL_TYPES as string[]).includes(candidate) ? candidate : DEFAULT_LABEL;
+  return mostCommon?.[0] ?? DEFAULT_LABEL;
 }
 
 function matchGoogleKeys(country: string, byCode: Map<string, Subdivision>, rule: GoogleRule | undefined) {

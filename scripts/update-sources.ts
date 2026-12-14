@@ -17,12 +17,13 @@
  */
 import { createHash } from 'node:crypto';
 import { mkdir, writeFile } from 'node:fs/promises';
+import { isoCodesVersion } from './lib/history.ts';
 import { readZipEntry } from './lib/zip.ts';
 
 const SOURCES_DIR = new URL('../sources/', import.meta.url);
 const PYPI_PROJECT_URL = 'https://pypi.org/pypi/pycountry/json';
-const GOOGLE_COUNTRY_INFO_URL =
-  'https://raw.githubusercontent.com/google/libaddressinput/master/testdata/countryinfo.txt';
+const PYCOUNTRY_HISTORY_URL_BASE = 'https://raw.githubusercontent.com/pycountry/pycountry';
+const GOOGLE_COUNTRY_INFO_URL = 'https://raw.githubusercontent.com/google/libaddressinput/master/testdata/countryinfo.txt';
 
 /** Fields kept from Google's per-country address metadata. */
 const GOOGLE_FIELDS = ['fmt', 'require', 'state_name_type', 'sub_keys', 'sub_isoids'] as const;
@@ -62,8 +63,18 @@ async function fetchIsoCodes() {
   if (countries.length < 240 || subdivisions.length < 4500) {
     throw new Error(`Suspiciously small ISO data: ${countries.length} countries, ${subdivisions.length} subdivisions`);
   }
+  // The iso-codes release inside this pycountry release, from pycountry's own change log.
+  const history = (await download(`${PYCOUNTRY_HISTORY_URL_BASE}/${project.info.version}/HISTORY.txt`)).toString('utf8');
+  const isoCodes = isoCodesVersion(history, project.info.version);
+  if (!isoCodes) throw new Error(`pycountry ${project.info.version}: its HISTORY.txt names no iso-codes release`);
   return {
-    meta: { package: 'pycountry', version: project.info.version, file: wheel.filename, sha256: digest },
+    meta: {
+      package: 'pycountry',
+      version: project.info.version,
+      isoCodesVersion: isoCodes,
+      file: wheel.filename,
+      sha256: digest,
+    },
     countries,
     subdivisions,
   };
@@ -127,7 +138,7 @@ async function main() {
   );
 
   console.log(
-    `ISO: ${iso.countries.length} countries, ${iso.subdivisions.length} subdivisions (pycountry ${iso.meta.version})`,
+    `ISO: ${iso.countries.length} countries, ${iso.subdivisions.length} subdivisions (iso-codes ${iso.meta.isoCodesVersion}, pycountry ${iso.meta.version})`,
   );
   console.log(`Google address rules: ${Object.keys(google.rules).length} countries`);
 }

@@ -10,7 +10,7 @@
 import { getCountries } from './countries.ts';
 import { UI_TEXT, uiLanguage, type UiLanguage } from './labels.ts';
 import { countryCode, toRegion } from './shared.ts';
-import type { AddressField, CountryFile, Region } from './types.ts';
+import type { AddressField, Country, CountryFile, Region } from './types.ts';
 
 export type Loader = (country: string) => Promise<CountryFile> | undefined;
 
@@ -41,6 +41,8 @@ interface Pair {
   labelTargets: HTMLElement[];
   authorRequired: boolean;
   authorDisabled: boolean;
+  /** data-show="always": offer the list wherever there is one, even if addresses do not need it. */
+  alwaysShow: boolean;
   /** Region to select on the next fill (saved address), consumed once. */
   initialRegion: string | undefined;
   /** The region the page started with, restored when its form is reset. */
@@ -109,7 +111,8 @@ function setUp(country: HTMLSelectElement, region: HTMLSelectElement): Pair {
   const language = uiLanguage(lang);
   const countryFormat = country.getAttribute('data-format') === 'name' ? 'name' : 'code';
   const regionFormatAttribute = region.getAttribute('data-format');
-  const regionFormat: Format = regionFormatAttribute === 'short' || regionFormatAttribute === 'name' ? regionFormatAttribute : 'code';
+  const regionFormat: Format =
+    regionFormatAttribute === 'short' || regionFormatAttribute === 'name' ? regionFormatAttribute : 'code';
 
   const container = region.closest<HTMLElement>('[data-region-field]');
   const labels = [...(region.labels ?? [])] as HTMLElement[];
@@ -135,6 +138,7 @@ function setUp(country: HTMLSelectElement, region: HTMLSelectElement): Pair {
     labelTargets,
     authorRequired: region.required,
     authorDisabled: region.disabled,
+    alwaysShow: region.getAttribute('data-show') === 'always',
     initialRegion,
     startRegion: initialRegion,
     shownCountry: '',
@@ -148,17 +152,26 @@ function fillCountries(pair: Pair, lang: string | undefined) {
   const { country } = pair;
   const initial = country.value || country.getAttribute('data-selected') || '';
   const allowed = parseCodes(country.getAttribute('data-countries'));
-  const countries = getCountries(lang).filter((entry) => !allowed || allowed.has(entry.code));
+  const excluded = parseCodes(country.getAttribute('data-exclude'));
+  const listed = getCountries(lang).filter((entry) => (!allowed || allowed.has(entry.code)) && !excluded?.has(entry.code));
+  // data-top: these first, in the author's order, then a separator and the rest.
+  const top = [...(parseCodes(country.getAttribute('data-top')) ?? [])]
+    .map((code) => listed.find((entry) => entry.code === code))
+    .filter((entry): entry is Country => entry !== undefined);
+  const rest = listed.filter((entry) => !top.includes(entry));
+  const countries = [...top, ...rest];
   const first = placeholder(country, UI_TEXT[pair.language].choose);
   const options = countries.map((entry) => {
     const value = pair.countryFormat === 'name' ? entry.name : entry.code;
     pair.codeByValue.set(value, entry.code);
     return option(country.ownerDocument, entry.name, value);
   });
-  country.replaceChildren(first, ...options);
+  // Browsers that draw <hr> in a select show a line; older ones ignore it.
+  const separator = top.length > 0 && rest.length > 0 ? [country.ownerDocument.createElement('hr')] : [];
+  country.replaceChildren(first, ...options.slice(0, top.length), ...separator, ...options.slice(top.length));
 
   const available = new Set(countries.map((entry) => entry.code));
-  let code = initial.toLowerCase() === 'auto' ? detectCountry(available) : countryCode(initial) ?? '';
+  let code = initial.toLowerCase() === 'auto' ? detectCountry(available) : (countryCode(initial) ?? '');
   if (!available.has(code)) code = pair.codeByValue.get(initial) ?? '';
   const match = countries.find((entry) => entry.code === code);
   // Marked as the default, so resetting the form returns to it.
@@ -193,7 +206,7 @@ function update(pair: Pair, load: Loader) {
 function render(pair: Pair, code: string, file: CountryFile | undefined, keep: string) {
   const { region } = pair;
   const field = file?.field;
-  const show = Boolean(field?.show) && (file?.regions.length ?? 0) > 0;
+  const show = Boolean(field?.show || (field && pair.alwaysShow)) && (file?.regions.length ?? 0) > 0;
   const regions = show && file ? file.regions.map(toRegion) : [];
 
   const valueOf = (entry: Region) =>
@@ -209,7 +222,7 @@ function render(pair: Pair, code: string, file: CountryFile | undefined, keep: s
 
   for (const target of pair.hideTargets) setHidden(target, !show);
   region.disabled = !show || pair.authorDisabled;
-  region.required = show && (pair.authorRequired || Boolean(field?.required));
+  region.required = show && (pair.authorRequired || Boolean(field?.show && field.required));
   if (show && field) {
     const text = UI_TEXT[pair.language].labels[field.label] ?? UI_TEXT[pair.language].labels.region;
     for (const target of pair.labelTargets) target.textContent = text;
@@ -230,7 +243,8 @@ function setHidden(target: HTMLElement, hidden: boolean) {
   target.hidden = hidden;
   const { style } = target;
   if (hidden) {
-    if (!savedDisplay.has(target)) savedDisplay.set(target, [style.getPropertyValue('display'), style.getPropertyPriority('display')]);
+    if (!savedDisplay.has(target))
+      savedDisplay.set(target, [style.getPropertyValue('display'), style.getPropertyPriority('display')]);
     style.setProperty('display', 'none', 'important');
     return;
   }
@@ -255,7 +269,12 @@ function option(document: Document, text: string, value: string): HTMLOptionElem
 
 function parseCodes(list: string | null): Set<string> | undefined {
   if (list === null || list.trim() === '') return undefined;
-  return new Set(list.split(/[\s,]+/).map(countryCode).filter((code): code is string => code !== undefined));
+  return new Set(
+    list
+      .split(/[\s,]+/)
+      .map(countryCode)
+      .filter((code): code is string => code !== undefined),
+  );
 }
 
 /**

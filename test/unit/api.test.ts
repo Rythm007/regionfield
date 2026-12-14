@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  checkRegion,
   dataVersion,
   getAddressField,
   getCountries,
@@ -162,10 +163,80 @@ test('dataVersion names the iso-codes release the data comes from', () => {
 });
 
 test('many different locales still give correct names', () => {
-  for (const locale of ['de', 'fr', 'tr', 'ja', 'es', 'ar', 'ru', 'zh', 'ko', 'pt', 'it', 'nl', 'pl', 'sv', 'fi', 'da', 'no', 'cs', 'hu', 'el']) {
+  for (const locale of [
+    'de',
+    'fr',
+    'tr',
+    'ja',
+    'es',
+    'ar',
+    'ru',
+    'zh',
+    'ko',
+    'pt',
+    'it',
+    'nl',
+    'pl',
+    'sv',
+    'fi',
+    'da',
+    'no',
+    'cs',
+    'hu',
+    'el',
+  ]) {
     getCountry('DE', locale);
   }
   for (let index = 0; index < 200; index++) getCountry('DE', `x-${index}`);
   assert.equal(getCountry('DE', 'de')?.name, 'Deutschland');
   assert.equal(getCountry('DE', 'fr')?.name, 'Allemagne');
+});
+
+test('Vietnam has no region field while ISO still lists the 63 provinces merged in 2025', () => {
+  assert.deepEqual(getAddressField('VN'), { show: false, required: false, label: 'province' });
+  assert.equal(getSubdivisions('VN').length, 63);
+});
+
+test('China lists its provinces without Hong Kong, Macao and Taiwan, which are countries in the list', () => {
+  const codes = getRegions('CN').map((region) => region.code);
+  assert.equal(codes.length, 31);
+  for (const code of ['CN-HK', 'CN-MO', 'CN-TW']) {
+    assert.ok(!codes.includes(code), code);
+    assert.ok(getRegion(code), `${code} stays reachable through getRegion`);
+  }
+  for (const code of ['HK', 'MO', 'TW']) assert.ok(getCountry(code), code);
+});
+
+test('checkRegion accepts a region by code, short code or name, ignoring case and spaces', () => {
+  for (const value of ['TR-34', ' tr-34 ', '34', 'İstanbul', 'istanbul']) {
+    assert.deepEqual(
+      checkRegion('TR', value),
+      { valid: true, region: { code: 'TR-34', name: 'İstanbul', type: 'Province' } },
+      value,
+    );
+  }
+  assert.equal(checkRegion('us', 'ca').region?.code, 'US-CA');
+  assert.equal(checkRegion('US', 'California').region?.code, 'US-CA');
+});
+
+test('checkRegion asks for a region only where the country requires one', () => {
+  assert.deepEqual(checkRegion('TR', ''), { valid: false, error: 'required' });
+  assert.deepEqual(checkRegion('US', null), { valid: false, error: 'required' });
+  assert.deepEqual(checkRegion('DE', ''), { valid: true });
+  assert.deepEqual(checkRegion('MX', undefined), { valid: true });
+});
+
+test('checkRegion refuses regions of another country, unknown regions and unknown countries', () => {
+  assert.deepEqual(checkRegion('TR', 'US-CA'), { valid: false, error: 'region' });
+  assert.deepEqual(checkRegion('TR', 'Atlantis'), { valid: false, error: 'region' });
+  assert.deepEqual(checkRegion('DE', 'Bavaria'), { valid: false, error: 'region' });
+  assert.deepEqual(checkRegion('CN', 'CN-TW'), { valid: false, error: 'region' }, 'not on the address list');
+  for (const country of ['ZZ', '', 'TUR', null, 5]) {
+    assert.deepEqual(checkRegion(country as string, 'TR-34'), { valid: false, error: 'country' }, String(country));
+  }
+});
+
+test('checkRegion accepts regions of countries whose form hides the field, for data-show="always"', () => {
+  assert.equal(checkRegion('RO', 'RO-CJ').valid, true);
+  assert.equal(checkRegion('DE', 'Bayern').region?.code, 'DE-BY');
 });

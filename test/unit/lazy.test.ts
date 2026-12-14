@@ -47,3 +47,22 @@ test('the lazy entry also offers the country list', () => {
   assert.deepEqual(lazy.getCountries('en'), sync.getCountries('en'));
   assert.deepEqual(lazy.getCountry('TUR', 'en'), sync.getCountry('TUR', 'en'));
 });
+
+test('the lazy checkRegion agrees with the synchronous one', async () => {
+  const cases: [string, unknown][] = [
+    ['TR', '34'],
+    ['TR', ''],
+    ['DE', 'Bayern'],
+    ['ZZ', 'x'],
+    ['US', 'ca'],
+    ['CN', 'CN-TW'],
+    ['TR', 7],
+  ];
+  for (const [country, value] of cases) {
+    assert.deepEqual(
+      await lazy.checkRegion(country, value as string),
+      sync.checkRegion(country, value as string),
+      `${country} ${String(value)}`,
+    );
+  }
+});

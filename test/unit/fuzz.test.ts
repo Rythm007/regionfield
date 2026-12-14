@@ -4,7 +4,15 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { getAddressField, getCountries, getCountry, getRegion, getRegions, getSubdivisions } from '../../src/index.ts';
+import {
+  checkRegion,
+  getAddressField,
+  getCountries,
+  getCountry,
+  getRegion,
+  getRegions,
+  getSubdivisions,
+} from '../../src/index.ts';
 import { LABEL_TYPES } from '../../src/labels.ts';
 
 function random(seed: number) {
@@ -16,7 +24,32 @@ function random(seed: number) {
   };
 }
 
-const PIECES = ['a', 'T', 'r', 'U', 's', '-', '-', '0', '3', '4', ' ', ' ', '​', 'ß', 'ı', 'İ', 'ﬀ', 'é', '🇹🇷', '_', '/', '.', '\n', 'Z'];
+const PIECES = [
+  'a',
+  'T',
+  'r',
+  'U',
+  's',
+  '-',
+  '-',
+  '0',
+  '3',
+  '4',
+  ' ',
+  ' ',
+  '​',
+  'ß',
+  'ı',
+  'İ',
+  'ﬀ',
+  'é',
+  '🇹🇷',
+  '_',
+  '/',
+  '.',
+  '\n',
+  'Z',
+];
 const codes = getCountries('en').flatMap((country) => [country.code, country.alpha3, country.numeric]);
 const subdivisionCodes = getCountries('en').flatMap((country) => getSubdivisions(country.code).map((region) => region.code));
 
@@ -30,7 +63,9 @@ function inputs(count: number, seed: number): unknown[] {
       result.push(Array.from({ length: Math.floor(next() * 7) }, () => pick(PIECES)).join(''));
     } else if (kind < 0.6) {
       const code = next() < 0.5 ? pick(codes) : pick(subdivisionCodes);
-      const changed = [...code].map((char) => (next() < 0.3 ? (next() < 0.5 ? char.toLowerCase() : pick(PIECES)) : char)).join('');
+      const changed = [...code]
+        .map((char) => (next() < 0.3 ? (next() < 0.5 ? char.toLowerCase() : pick(PIECES)) : char))
+        .join('');
       result.push(next() < 0.3 ? ` ${changed} ` : changed);
     } else {
       result.push(next() < 0.5 ? pick(codes).toLowerCase() : pick(subdivisionCodes).toLowerCase());
@@ -84,5 +119,30 @@ test('odd locales never throw and always give 249 named countries', () => {
     const countries = getCountries(input as string);
     assert.equal(countries.length, 249);
     assert.ok(countries.every((country) => typeof country.name === 'string' && country.name.length > 0));
+  }
+});
+
+test('every region of every country passes checkRegion by its code, short code and name', () => {
+  let checked = 0;
+  for (const { code: country } of getCountries('en')) {
+    for (const region of getRegions(country)) {
+      for (const value of [region.code, region.code.slice(3), region.name, region.name.toUpperCase()]) {
+        const result = checkRegion(country, value);
+        assert.equal(result.region?.code, region.code, `${country} ${value}`);
+        checked++;
+      }
+    }
+  }
+  assert.ok(checked > 10_000, String(checked));
+});
+
+test('checkRegion never throws on random input', () => {
+  const next = random(7);
+  const pieces = ['TR', 'tr-34', '-', ' ', 'İ', 'ß', '\u0000', '__proto__', 'constructor', '34', 'x'.repeat(500), '́', '🙂'];
+  for (let i = 0; i < 5000; i++) {
+    const country = pieces[Math.floor(next() * pieces.length)] as string;
+    const value = Array.from({ length: 1 + Math.floor(next() * 3) }, () => pieces[Math.floor(next() * pieces.length)]).join('');
+    const result = checkRegion(country, value);
+    assert.equal(typeof result.valid, 'boolean');
   }
 });

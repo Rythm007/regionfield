@@ -14,6 +14,13 @@ export interface Override {
   add?: string[];
   remove?: string[];
   order?: 'code';
+  /**
+   * How many ISO subdivisions the country had when the override was
+   * written. Set it on an override that works around ISO lagging behind a
+   * reform: the build fails once ISO changes the country, so the override
+   * is reviewed instead of silently outliving the reason for it.
+   */
+  isoCount?: number;
 }
 
 export interface KnownValues {
@@ -22,7 +29,7 @@ export interface KnownValues {
   labels: ReadonlySet<string>;
 }
 
-const FIELDS = new Set(['reason', 'show', 'required', 'label', 'add', 'remove', 'order']);
+const FIELDS = new Set(['reason', 'show', 'required', 'label', 'add', 'remove', 'order', 'isoCount']);
 
 export function validateOverrides(raw: unknown, known: KnownValues): Record<string, Override> {
   if (!isObject(raw)) throw new Error('The override file must be an object keyed by country code.');
@@ -44,6 +51,9 @@ export function validateOverrides(raw: unknown, known: KnownValues): Record<stri
       report(`unknown label "${String(value.label)}"`);
     }
     if (value.order !== undefined && value.order !== 'code') report('order must be "code"');
+    if (value.isoCount !== undefined && !(Number.isInteger(value.isoCount) && (value.isoCount as number) > 0)) {
+      report('isoCount must be a positive whole number');
+    }
     for (const key of ['add', 'remove'] as const) {
       const codes = value[key];
       if (codes === undefined) continue;
@@ -52,7 +62,8 @@ export function validateOverrides(raw: unknown, known: KnownValues): Record<stri
         continue;
       }
       for (const code of codes as string[]) {
-        if (!code.startsWith(`${country}-`) || !known.subdivisions.has(code)) report(`${code} is not a subdivision of ${country}`);
+        if (!code.startsWith(`${country}-`) || !known.subdivisions.has(code))
+          report(`${code} is not a subdivision of ${country}`);
       }
     }
   }
@@ -71,6 +82,14 @@ export function applyListOverride(codes: readonly string[], override: Override |
     if (!result.delete(code)) throw new Error(`${country}: ${code} is not listed; remove it from the overrides.`);
   }
   return [...result].sort();
+}
+
+/** Fails when an override pinned to an ISO subdivision count meets a different count. */
+export function checkIsoCount(override: Override | undefined, isoCount: number, country: string): void {
+  if (override?.isoCount === undefined || override.isoCount === isoCount) return;
+  throw new Error(
+    `${country}: written for ${override.isoCount} ISO subdivisions, ISO now has ${isoCount}; review this override (data/overrides.json).`,
+  );
 }
 
 export function applyFieldOverride(

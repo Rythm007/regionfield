@@ -30,7 +30,7 @@ test('the order fixed at build time agrees with sorting again at run time', () =
   }
 });
 
-test('every address-list region is one of the country\'s subdivisions', () => {
+test("every address-list region is one of the country's subdivisions", () => {
   for (const country of countries) {
     const all = new Map(getSubdivisions(country.code).map((region) => [region.code, region]));
     for (const region of getRegions(country.code)) assert.deepEqual(all.get(region.code), region, region.code);

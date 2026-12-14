@@ -3,13 +3,22 @@ import assert from 'node:assert/strict';
 import { dataBase, fetchLoader } from '../../src/fetch-loader.ts';
 
 test('a script loaded by file name finds regions/ next to itself', () => {
-  assert.equal(dataBase('https://cdn.jsdelivr.net/npm/regionfield@1.2.3/dist/auto.js', '1.2.3'), 'https://cdn.jsdelivr.net/npm/regionfield@1.2.3/dist/regions/');
+  assert.equal(
+    dataBase('https://cdn.jsdelivr.net/npm/regionfield@1.2.3/dist/auto.js', '1.2.3'),
+    'https://cdn.jsdelivr.net/npm/regionfield@1.2.3/dist/regions/',
+  );
   assert.equal(dataBase('https://example.com/assets/auto.min.js?v=4#x', '1.2.3'), 'https://example.com/assets/regions/');
 });
 
 test('a script loaded by package URL finds dist/regions/ inside the package', () => {
-  assert.equal(dataBase('https://cdn.jsdelivr.net/npm/regionfield', '1.2.3'), 'https://cdn.jsdelivr.net/npm/regionfield/dist/regions/');
-  assert.equal(dataBase('https://cdn.jsdelivr.net/npm/regionfield@1/', '1.2.3'), 'https://cdn.jsdelivr.net/npm/regionfield@1/dist/regions/');
+  assert.equal(
+    dataBase('https://cdn.jsdelivr.net/npm/regionfield', '1.2.3'),
+    'https://cdn.jsdelivr.net/npm/regionfield/dist/regions/',
+  );
+  assert.equal(
+    dataBase('https://cdn.jsdelivr.net/npm/regionfield@1/', '1.2.3'),
+    'https://cdn.jsdelivr.net/npm/regionfield@1/dist/regions/',
+  );
   assert.equal(dataBase('https://unpkg.com/regionfield@1.2.3', '1.2.3'), 'https://unpkg.com/regionfield@1.2.3/dist/regions/');
 });
 

@@ -12,7 +12,13 @@ test('the collation language is the main language of the country', () => {
 
 test('Turkish names follow the Turkish alphabet', () => {
   const sorted = sortRegions(
-    [region('TR-35', 'İzmir'), region('TR-76', 'Iğdır'), region('TR-17', 'Çanakkale'), region('TR-20', 'Denizli'), region('TR-16', 'Bursa')],
+    [
+      region('TR-35', 'İzmir'),
+      region('TR-76', 'Iğdır'),
+      region('TR-17', 'Çanakkale'),
+      region('TR-20', 'Denizli'),
+      region('TR-16', 'Bursa'),
+    ],
     'TR',
   );
   assert.deepEqual(

@@ -1,5 +1,5 @@
 import { subdivisions } from './generated/subdivisions.ts';
-import { countryCode, hasKey, subdivisionCode, toRegion } from './shared.ts';
+import { countryCode, hasKey, matchRegion, subdivisionCode, toRegion, type RegionCheck } from './shared.ts';
 import type { AddressField, Region, RegionTuple } from './types.ts';
 
 interface CountryData {
@@ -54,4 +54,14 @@ export function getRegion(code: string): Region | undefined {
 export function getAddressField(country: string): AddressField | undefined {
   const field = countryData(country)?.field;
   return field && { ...field };
+}
+
+/**
+ * Checks a region a form sent for a country, for use on the server: it
+ * takes the code ("TR-34"), the short code ("34") or the name ("İstanbul",
+ * in any case), and says whether it may be stored. An empty value is fine
+ * unless the country's addresses require a region.
+ */
+export function checkRegion(country: string, value: string | null | undefined): RegionCheck {
+  return matchRegion(countryData(country), value);
 }

@@ -1,0 +1,7 @@
+dist/
+src/generated/
+sources/
+data/report.md
+LICENSE*
+NOTICE
+CHANGELOG.md

@@ -16,7 +16,9 @@ interface Budget {
   limit: number;
 }
 
-const regionFiles = (await readdir(new URL('regions/', DIST))).filter((name) => name.endsWith('.json')).map((name) => `regions/${name}`);
+const regionFiles = (await readdir(new URL('regions/', DIST)))
+  .filter((name) => name.endsWith('.json'))
+  .map((name) => `regions/${name}`);
 
 const budgets: Budget[] = [
   { label: '<script> build (auto.js)', files: ['auto.js'], limit: 8 * KiB },
@@ -47,7 +49,10 @@ for (const budget of budgets) {
 regionSizes.sort((a, b) => b.size - a.size);
 const largest = regionSizes[0];
 const tr = regionSizes.find((entry) => entry.file === 'regions/TR.json');
-if (largest) console.log(`✔ country files: largest ${largest.file} ${(largest.size / KiB).toFixed(1)} KiB, TR ${((tr?.size ?? 0) / KiB).toFixed(1)} KiB (budget 4 KiB each)`);
+if (largest)
+  console.log(
+    `✔ country files: largest ${largest.file} ${(largest.size / KiB).toFixed(1)} KiB, TR ${((tr?.size ?? 0) / KiB).toFixed(1)} KiB (budget 4 KiB each)`,
+  );
 if (failed) {
   console.error('Size budget exceeded.');
   process.exit(1);

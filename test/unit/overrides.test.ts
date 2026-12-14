@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { applyFieldOverride, applyListOverride, validateOverrides } from '../../scripts/lib/overrides.ts';
+import { applyFieldOverride, applyListOverride, checkIsoCount, validateOverrides } from '../../scripts/lib/overrides.ts';
 
 const known = {
   countries: new Set(['TR', 'US', 'IT', 'GB']),
@@ -70,11 +70,14 @@ test('field overrides replace only the fields they name', () => {
     required: true,
     label: 'province',
   });
-  assert.deepEqual(applyFieldOverride({ show: true, required: true, label: 'state' }, { label: 'province', reason: 'r' }, 5, 'ID'), {
-    show: true,
-    required: true,
-    label: 'province',
-  });
+  assert.deepEqual(
+    applyFieldOverride({ show: true, required: true, label: 'state' }, { label: 'province', reason: 'r' }, 5, 'ID'),
+    {
+      show: true,
+      required: true,
+      label: 'province',
+    },
+  );
 });
 
 test('hiding a field also makes it optional', () => {
@@ -89,5 +92,25 @@ test('showing a field with nothing to pick is an error', () => {
   assert.throws(
     () => applyFieldOverride({ show: false, required: false, label: 'province' }, { show: true, reason: 'r' }, 0, 'HK'),
     /HK: cannot show an empty list/,
+  );
+});
+
+test('isoCount must be a positive whole number', () => {
+  assert.throws(
+    () => validateOverrides({ TR: { isoCount: 0, show: false, reason: 'r' }, US: { isoCount: '57', reason: 'r' } }, known),
+    (error: Error) =>
+      error.message.includes('TR: isoCount must be a positive whole number') &&
+      error.message.includes('US: isoCount must be a positive whole number'),
+  );
+});
+
+test('an override pinned to an ISO count fails once ISO changes that country', () => {
+  const override = { isoCount: 63, show: false, reason: 'ISO still lists the 63 pre-2025 provinces.' };
+  assert.doesNotThrow(() => checkIsoCount(override, 63, 'VN'));
+  assert.doesNotThrow(() => checkIsoCount({ show: false, reason: 'r' }, 12, 'VN'));
+  assert.doesNotThrow(() => checkIsoCount(undefined, 12, 'VN'));
+  assert.throws(
+    () => checkIsoCount(override, 34, 'VN'),
+    /VN: written for 63 ISO subdivisions, ISO now has 34; review this override/,
   );
 });

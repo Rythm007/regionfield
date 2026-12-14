@@ -34,13 +34,18 @@ for (const mode of MODES) {
   for (const seed of [1, 2, 3]) {
     test(`60 rapid choices with random network delays end on the last choice (${mode}, seed ${seed})`, async () => {
       const next = random(seed * 7919);
-      const { page, errors } = await openPage(harness, mode, '<form><select data-country></select><select data-region></select></form>', {
-        setup: (p) =>
-          p.route(/\/[A-Z]{2}\.(json|js)$/, async (route) => {
-            await new Promise((done) => setTimeout(done, Math.floor(next() * 120)));
-            await route.continue();
-          }),
-      });
+      const { page, errors } = await openPage(
+        harness,
+        mode,
+        '<form><select data-country></select><select data-region></select></form>',
+        {
+          setup: (p) =>
+            p.route(/\/[A-Z]{2}\.(json|js)$/, async (route) => {
+              await new Promise((done) => setTimeout(done, Math.floor(next() * 120)));
+              await route.continue();
+            }),
+        },
+      );
       let last = '';
       for (let step = 0; step < 60; step++) {
         last = POOL[Math.floor(next() * POOL.length)] as string;

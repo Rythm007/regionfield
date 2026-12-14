@@ -98,7 +98,7 @@ for (const mode of MODES) {
       await page.context().close();
     });
 
-    test('keeps the author\'s placeholder options', async () => {
+    test("keeps the author's placeholder options", async () => {
       const body = `<form>
         <select data-country><option value="">— Country —</option></select>
         <select data-region><option value="">— Region —</option></select></form>`;
@@ -155,7 +155,9 @@ for (const mode of MODES) {
       const country = await selectState(page, '[data-country]');
       assert.ok(country.options.some((option) => option.value === 'Canada' && option.text === 'Canada'));
       await chooseCountry(page, 'Canada');
-      assert.ok((await selectState(page, '[data-region]')).options.some((option) => option.value === 'ON' && option.text === 'Ontario'));
+      assert.ok(
+        (await selectState(page, '[data-region]')).options.some((option) => option.value === 'ON' && option.text === 'Ontario'),
+      );
       await chooseCountry(page, 'TR', '#c2', '#r2');
       assert.ok((await selectState(page, '#r2')).options.some((option) => option.value === 'İstanbul'));
       await page.context().close();
@@ -167,6 +169,64 @@ for (const mode of MODES) {
       const values = (await selectState(page, '[data-country]')).options.map((option) => option.value);
       assert.deepEqual(values.sort(), ['', 'DE', 'TR', 'US']);
       await page.context().close();
+    });
+
+    test('data-exclude takes countries out of the list', async () => {
+      const body = `<form><select data-country data-exclude="ru BY, zz"></select><select data-region></select></form>`;
+      const { page } = await openPage(harness, mode, body);
+      const values = (await selectState(page, '[data-country]')).options.map((option) => option.value);
+      assert.equal(values.length, 248);
+      assert.ok(!values.includes('RU') && !values.includes('BY') && values.includes('TR'));
+      await page.context().close();
+    });
+
+    test('data-top puts chosen countries first, in the given order, once, above a separator', async () => {
+      const body = `<form><select data-country data-top="TR de us xx" data-exclude="US"></select><select data-region></select></form>`;
+      const { page } = await openPage(harness, mode, body);
+      const values = (await selectState(page, '[data-country]')).options.map((option) => option.value);
+      assert.deepEqual(values.slice(0, 3), ['', 'TR', 'DE']);
+      assert.equal(values.filter((value) => value === 'TR').length, 1);
+      assert.ok(!values.includes('US'));
+      const separatorAfter = await page.$eval(
+        '[data-country] hr',
+        (hr) => (hr.previousElementSibling as HTMLOptionElement).value,
+      );
+      assert.equal(separatorAfter, 'DE');
+      await page.context().close();
+    });
+
+    test('data-show="always" offers the list even where addresses do not need it, without requiring it', async () => {
+      const body = `<form><select data-country></select><div data-region-field><label for="r" data-region-label>Region</label><select id="r" data-region data-show="always"></select></div></form>`;
+      const { page } = await openPage(harness, mode, body);
+      await chooseCountry(page, 'RO');
+      const romania = await selectState(page, '[data-region]');
+      assert.equal(romania.hidden, false);
+      assert.equal(romania.required, false);
+      assert.equal(romania.options.length, 43);
+      assert.equal(await page.textContent('[data-region-label]'), 'County');
+      await chooseCountry(page, 'TR');
+      assert.equal((await selectState(page, '[data-region]')).required, true);
+      await chooseCountry(page, 'AQ');
+      assert.equal((await selectState(page, '[data-region]')).hidden, true, 'still hidden when there is nothing to list');
+      await page.context().close();
+    });
+
+    test('speaks German, French, Spanish, Italian, Portuguese and Dutch too', async () => {
+      const expected: Record<string, [string, string]> = {
+        de: ['Bitte wählen…', 'Bundesstaat'],
+        'fr-CA': ['Choisir…', 'État'],
+        es: ['Seleccionar…', 'Estado'],
+        it: ['Seleziona…', 'Stato'],
+        'pt-BR': ['Selecionar…', 'Estado'],
+        nl: ['Kies…', 'Staat'],
+      };
+      for (const [lang, [choose, state]] of Object.entries(expected)) {
+        const { page } = await openPage(harness, mode, BASIC, { lang });
+        assert.equal((await selectState(page, '[data-country]')).options[0]?.text, choose, lang);
+        await chooseCountry(page, 'US');
+        assert.equal(await page.textContent('[data-region-label]'), state, lang);
+        await page.context().close();
+      }
     });
 
     test('data-selected="auto" picks the visitor\'s country from the browser language', async () => {
@@ -306,7 +366,10 @@ for (const mode of MODES) {
       assert.ok(warnings.some((warning) => warning.includes('regionfield')));
       await chooseCountry(page, 'US');
       assert.equal((await selectState(page, '[data-region]')).hidden, false);
-      assert.deepEqual(errors.filter((error) => !error.includes('Failed to load') && !error.includes('ERR_FAILED')), []);
+      assert.deepEqual(
+        errors.filter((error) => !error.includes('Failed to load') && !error.includes('ERR_FAILED')),
+        [],
+      );
       await page.context().close();
     });
 

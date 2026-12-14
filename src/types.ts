@@ -1,10 +1,13 @@
 /** What a country calls the region line of its addresses. */
 export type LabelType =
   | 'area'
+  | 'canton'
   | 'county'
   | 'department'
   | 'district'
   | 'do_si'
+  | 'emirate'
+  | 'governorate'
   | 'island'
   | 'parish'
   | 'prefecture'

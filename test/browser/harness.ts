@@ -115,7 +115,12 @@ export function nextUpdate(page: Page, regionSelector = '[data-region]') {
 }
 
 /** Picks a country like a user would and waits for the region field to follow. */
-export async function chooseCountry(page: Page, code: string, countrySelector = '[data-country]', regionSelector = '[data-region]') {
+export async function chooseCountry(
+  page: Page,
+  code: string,
+  countrySelector = '[data-country]',
+  regionSelector = '[data-region]',
+) {
   const update = nextUpdate(page, regionSelector);
   await page.selectOption(countrySelector, code);
   return update;
