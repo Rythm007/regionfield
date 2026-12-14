@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>regionfield demo</title>
+    <!-- Run `npm run build` first, then serve the repository root and open /examples/. -->
+    <script src="../dist/auto.js"></script>
+    <style>
+      :root {
+        --ink: #1d2433;
+        --muted: #5b6475;
+        --line: #dfe3ea;
+        --accent: #2457d6;
+        --ok: #1a7f4b;
+        --off: #9a6700;
+        font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        color: var(--ink);
+        background: #f6f7f9;
+      }
+      body {
+        margin: 0;
+      }
+      main {
+        max-width: 1040px;
+        margin: 0 auto;
+        padding: 48px 24px 56px;
+      }
+      h1 {
+        font-size: 32px;
+        margin: 0 0 6px;
+        letter-spacing: -0.02em;
+      }
+      .lead {
+        margin: 0 0 32px;
+        color: var(--muted);
+        font-size: 17px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+        gap: 20px;
+      }
+      .card {
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 20px 20px 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+      .card h2 {
+        margin: 0;
+        font-size: 13px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--muted);
+      }
+      .row {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      label {
+        font-size: 14px;
+        font-weight: 600;
+      }
+      label .star {
+        color: #c4314b;
+        margin-left: 2px;
+      }
+      select,
+      input {
+        font: inherit;
+        font-size: 15px;
+        padding: 9px 10px;
+        border: 1px solid #c9ced8;
+        border-radius: 8px;
+        background: #fff;
+        color: var(--ink);
+      }
+      .note {
+        margin: 4px 0 0;
+        font-size: 13px;
+        color: var(--muted);
+        border-top: 1px dashed var(--line);
+        padding-top: 12px;
+        min-height: 18px;
+      }
+      .note b {
+        font-weight: 600;
+      }
+      .note .on {
+        color: var(--ok);
+      }
+      .note .off {
+        color: var(--off);
+      }
+      h3 {
+        margin: 40px 0 10px;
+        font-size: 15px;
+      }
+      pre {
+        margin: 0;
+        background: #101828;
+        color: #e4e7ec;
+        border-radius: 12px;
+        padding: 18px 20px;
+        font-size: 14px;
+        line-height: 1.55;
+        overflow-x: auto;
+      }
+      code .tag {
+        color: #7cc4fa;
+      }
+      code .attr {
+        color: #f9b96e;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>regionfield</h1>
+      <p class="lead">Pick a country. The region field follows its address rules.</p>
+
+      <div class="grid">
+        <form class="card">
+          <h2>Türkiye</h2>
+          <div class="row">
+            <label for="c1">Country</label>
+            <select id="c1" name="country" data-country data-selected="TR"></select>
+          </div>
+          <div class="row" data-region-field>
+            <label for="r1"><span data-region-label>Region</span><span class="star" data-star>*</span></label>
+            <select id="r1" name="region" data-region data-selected="TR-34"></select>
+          </div>
+          <div class="row">
+            <label for="t1">City</label>
+            <input id="t1" name="city" value="Kadıköy" />
+          </div>
+          <p class="note" data-note></p>
+        </form>
+
+        <form class="card">
+          <h2>United States</h2>
+          <div class="row">
+            <label for="c2">Country</label>
+            <select id="c2" name="country" data-country data-selected="US"></select>
+          </div>
+          <div class="row" data-region-field>
+            <label for="r2"><span data-region-label>Region</span><span class="star" data-star>*</span></label>
+            <select id="r2" name="region" data-region data-selected="US-CA"></select>
+          </div>
+          <div class="row">
+            <label for="t2">City</label>
+            <input id="t2" name="city" value="San Francisco" />
+          </div>
+          <p class="note" data-note></p>
+        </form>
+
+        <form class="card">
+          <h2>Germany</h2>
+          <div class="row">
+            <label for="c3">Country</label>
+            <select id="c3" name="country" data-country data-selected="DE"></select>
+          </div>
+          <div class="row" data-region-field>
+            <label for="r3"><span data-region-label>Region</span><span class="star" data-star>*</span></label>
+            <select id="r3" name="region" data-region></select>
+          </div>
+          <div class="row">
+            <label for="t3">City</label>
+            <input id="t3" name="city" value="Berlin" />
+          </div>
+          <p class="note" data-note></p>
+        </form>
+      </div>
+
+      <h3>The whole setup</h3>
+      <pre><code><span class="tag">&lt;script</span> <span class="attr">src</span>="https://cdn.jsdelivr.net/npm/regionfield"<span class="tag">&gt;&lt;/script&gt;</span>
+
+<span class="tag">&lt;select</span> <span class="attr">name</span>="country" <span class="attr">data-country</span><span class="tag">&gt;&lt;/select&gt;</span>
+<span class="tag">&lt;select</span> <span class="attr">name</span>="region" <span class="attr">data-region</span><span class="tag">&gt;&lt;/select&gt;</span></code></pre>
+    </main>
+
+    <script>
+      // Shows what regionfield decided, next to each form.
+      document.addEventListener('regionfield:update', (event) => {
+        const form = event.target.closest('form');
+        const note = form.querySelector('[data-note]');
+        const star = form.querySelector('[data-star]');
+        const { country, field, regions } = event.detail;
+        star.hidden = !(field && field.required);
+        if (!country) note.textContent = '';
+        else if (field && field.show) {
+          note.innerHTML = `<b class="on">Shown</b> · ${regions.length} choices · ${field.required ? 'required' : 'optional'}`;
+        } else {
+          const name = form.querySelector('[data-country]').selectedOptions[0].text;
+          note.innerHTML = `<b class="off">Hidden</b> · addresses in ${name} have no region line`;
+        }
+      });
+    </script>
+  </body>
+</html>

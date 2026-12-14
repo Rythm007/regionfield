@@ -1,0 +1,40 @@
+# Contributing
+
+Thank you for helping. Bug reports with a country code and what you expected are the most
+useful thing you can send: "Country XX lists Y, but addresses there use Z".
+
+## How the pieces fit
+
+```
+sources/           upstream data, downloaded by `npm run sources` (never edited by hand)
+data/overrides.json   hand corrections, each with a reason
+scripts/build-data.ts → src/generated/   per-country data, plus data/report.md
+src/               the library: index (sync), lazy, widget, auto (<script> build)
+scripts/build.ts   → dist/                 what npm and the CDN serve
+```
+
+- `scripts/lib/address-list.ts` decides which subdivisions a country's address form offers.
+  Read its header comment before changing it; `test/unit/address-list.test.ts` holds the
+  cases it was built from (Ireland, Spain, Iraq…).
+- To correct one country, prefer an entry in `data/overrides.json` with a clear `reason`.
+  The build fails if an override is malformed or no longer changes anything.
+- `data/report.md` is generated. Commit it with any data change; CI checks it is current.
+
+## Before opening a pull request
+
+```sh
+npm run check
+```
+
+It type-checks, runs the unit tests, builds, drives Chromium through every country, and
+checks the size budgets. New behaviour needs a test that fails without it.
+
+## Releasing
+
+1. Update the version in `package.json` and add a section to `CHANGELOG.md`.
+2. Commit, then tag: `git tag v0.2.0 && git push --tags`.
+3. The Release workflow runs the full check and publishes to npm with provenance.
+
+The workflow uses npm trusted publishing: on npmjs.com, under the package's settings, add
+this repository and `release.yml` as a trusted publisher. npm only offers that for a package
+that already exists, so the very first version is published by hand (`npm publish`).

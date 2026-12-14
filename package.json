@@ -1,0 +1,77 @@
+{
+  "name": "regionfield",
+  "version": "0.1.0",
+  "description": "Up-to-date ISO 3166-2 regions for every country, and a drop-in country + region field that knows when a region is needed and what it is called.",
+  "keywords": [
+    "iso-3166-2",
+    "iso-3166",
+    "regions",
+    "states",
+    "provinces",
+    "subdivisions",
+    "address",
+    "address-form",
+    "country-select",
+    "region-select"
+  ],
+  "license": "MIT AND LGPL-2.1-or-later",
+  "author": "regionfield contributors",
+  "type": "module",
+  "sideEffects": [
+    "./dist/auto.js"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./lazy": {
+      "types": "./dist/lazy.d.ts",
+      "default": "./dist/lazy.js"
+    },
+    "./widget": {
+      "types": "./dist/widget.d.ts",
+      "default": "./dist/widget.js"
+    },
+    "./auto": "./dist/auto.js",
+    "./regions/*.json": "./dist/regions/*.json",
+    "./package.json": "./package.json"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "jsdelivr": "./dist/auto.js",
+  "unpkg": "./dist/auto.js",
+  "files": [
+    "dist",
+    "LICENSE",
+    "LICENSE-DATA",
+    "NOTICE"
+  ],
+  "scripts": {
+    "sources": "node scripts/update-sources.ts",
+    "data": "node scripts/build-data.ts",
+    "build": "node scripts/build.ts",
+    "typecheck": "npm run data && tsc -p tsconfig.json --noEmit",
+    "test": "npm run data && node --test --test-reporter=spec \"test/unit/**/*.test.ts\"",
+    "test:browser": "npm run build && node --test --test-reporter=spec \"test/browser/**/*.test.ts\"",
+    "size": "node scripts/check-size.ts",
+    "check": "npm run typecheck && npm test && npm run test:browser && npm run size",
+    "prepack": "npm run build"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.8",
+    "esbuild": "0.28.2",
+    "playwright": "1.63.0",
+    "typescript": "5.9.3"
+  },
+  "devEngines": {
+    "runtime": {
+      "name": "node",
+      "version": ">=22.18.0",
+      "onFail": "warn"
+    }
+  }
+}

@@ -1,0 +1,42 @@
+name: Update data
+
+on:
+  schedule:
+    - cron: '17 5 3 * *' # 05:17 UTC on the 3rd of every month
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run sources
+      - run: npx playwright install --with-deps chromium
+      # Pull requests opened with the default token do not start other
+      # workflows, so the full check runs here and its result goes in the PR.
+      - id: check
+        run: npm run check
+        continue-on-error: true
+      - uses: peter-evans/create-pull-request@v8
+        with:
+          branch: data-update
+          delete-branch: true
+          title: Update ISO 3166 data
+          commit-message: Update ISO 3166 data
+          body: |
+            Monthly refresh by `npm run sources`.
+
+            Full check (`npm run check`): **${{ steps.check.outcome }}**
+
+            See `data/report.md` in the diff for what changed for each country.
+            If the check failed, an override in `data/overrides.json` may have gone stale:
+            the build names it.

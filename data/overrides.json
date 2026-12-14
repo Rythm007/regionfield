@@ -1,0 +1,68 @@
+{
+  "AR": {
+    "label": "province",
+    "reason": "Argentina's first-level divisions are provincias; Google labels the line 'state', which Argentine forms never use."
+  },
+  "CL": {
+    "label": "region",
+    "reason": "Chile's first-level divisions are regiones; Google labels the line 'state', which Chilean forms never use."
+  },
+  "CV": {
+    "show": false,
+    "reason": "Cape Verde addresses name the island; ISO lists municipalities, which would be the wrong thing to ask for."
+  },
+  "FM": {
+    "show": false,
+    "reason": "Uses the US postal system: the state line is the country's own code (FM), not one of its ISO states."
+  },
+  "GB": {
+    "show": false,
+    "reason": "Royal Mail does not need a county, and ISO's top level is England, Scotland, Wales and Northern Ireland, not counties."
+  },
+  "ID": {
+    "label": "province",
+    "reason": "The list holds Indonesia's provinces (provinsi); in Indonesia a district (kecamatan) is a much smaller unit."
+  },
+  "IT": {
+    "add": ["IT-23"],
+    "reason": "Aosta Valley has no provinces in ISO; the region itself plays the province's part (AO on Italian addresses)."
+  },
+  "JP": {
+    "order": "code",
+    "reason": "Japanese forms list prefectures in their official order, Hokkaido first and Okinawa last, which is ISO code order."
+  },
+  "KI": {
+    "show": false,
+    "reason": "Kiribati addresses name the island; ISO only lists the three island groups."
+  },
+  "MH": {
+    "show": false,
+    "reason": "Uses the US postal system: the state line is the country's own code (MH), not one of its ISO island chains."
+  },
+  "PW": {
+    "show": false,
+    "reason": "Uses the US postal system: the state line is the country's own code (PW), not one of its ISO states."
+  },
+  "SC": {
+    "show": false,
+    "reason": "Seychelles addresses name the island (Mahé, Praslin...); ISO lists districts, which would be the wrong thing to ask for."
+  },
+  "TH": {
+    "remove": ["TH-S"],
+    "reason": "Pattaya is a city inside Chon Buri province; Thai addresses give the province, never Pattaya as one."
+  },
+  "TR": {
+    "show": true,
+    "required": true,
+    "label": "province",
+    "reason": "Turkish addresses end with district and province (ilçe/il), and every Turkish checkout and courier form asks for the province."
+  },
+  "UM": {
+    "show": false,
+    "reason": "Uses the US postal system: the state line is UM, not one of the islands ISO lists."
+  },
+  "US": {
+    "remove": ["US-UM"],
+    "reason": "The US Minor Outlying Islands have their own country code (UM) and no addresses of their own under US-UM."
+  }
+}

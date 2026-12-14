@@ -1,0 +1,26 @@
+regionfield
+Code: MIT License (LICENSE). Data: LGPL-2.1-or-later (LICENSE-DATA).
+
+This package includes data derived from the following works.
+
+1. iso-codes, by the Debian iso-codes team
+   https://salsa.debian.org/iso-codes-team/iso-codes
+   ISO 3166-1 and ISO 3166-2 code lists. License: LGPL-2.1-or-later.
+   Taken from the pycountry distribution on PyPI, which ships these files
+   unchanged. regionfield removes the alternate names and codes that
+   iso-codes appends to some names in square brackets, groups the entries
+   by country, picks the address-level list of each country, sorts it,
+   and stores it in its own format.
+
+2. libaddressinput, by Google LLC
+   https://github.com/google/libaddressinput
+   Address metadata (testdata/countryinfo.txt). License: Apache License 2.0.
+   Used to decide, for each country, which subdivision level appears in
+   postal addresses and whether the region line is shown, required, and
+   what it is called. The npm package contains only those decisions; the
+   source repository keeps a trimmed copy of the file in
+   sources/google-address.json, with its license in
+   sources/LICENSE-libaddressinput.
+
+ISO 3166 is a standard of the International Organization for
+Standardization. regionfield is not affiliated with ISO, Debian or Google.

@@ -1,0 +1,12 @@
+{
+  "isoCodes": {
+    "package": "pycountry",
+    "version": "26.2.16",
+    "file": "pycountry-26.2.16-py3-none-any.whl",
+    "sha256": "115c4baf7cceaa30f59a4694d79483c9167dbce7a9de4d3d571c5f3ea77c305a"
+  },
+  "googleAddress": {
+    "url": "https://raw.githubusercontent.com/google/libaddressinput/master/testdata/countryinfo.txt",
+    "sha256": "51a5da9ac621f3457b96b99de798a47a02004f57e4289c1dd587a95730dad720"
+  }
+}
