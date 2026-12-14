@@ -16,6 +16,12 @@
   ],
   "license": "MIT AND LGPL-2.1-or-later",
   "author": "regionfield contributors",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/2024Arda/regionfield.git"
+  },
+  "homepage": "https://github.com/2024Arda/regionfield#readme",
+  "bugs": "https://github.com/2024Arda/regionfield/issues",
   "type": "module",
   "sideEffects": [
     "./dist/auto.js"
