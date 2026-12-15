@@ -38,9 +38,11 @@ checks the size budgets. New behaviour needs a test that fails without it.
 ## Releasing
 
 1. Update the version in `package.json` and add a section to `CHANGELOG.md`.
-2. Commit, then tag: `git tag v0.2.0 && git push --tags`.
-3. The Release workflow runs the full check and publishes to npm with provenance.
+2. Push to `main`.
+3. The Release workflow sees a version that is not on npm yet, runs the full check and
+   publishes with provenance. Pushes that keep the version stop after that first look.
 
 The workflow uses npm trusted publishing: on npmjs.com, under the package's settings, add
 this repository and `release.yml` as a trusted publisher. npm only offers that for a package
-that already exists, so the very first version is published by hand (`npm publish`).
+that already exists, so the very first version goes out with an `NPM_TOKEN` secret, which is
+deleted afterwards.
