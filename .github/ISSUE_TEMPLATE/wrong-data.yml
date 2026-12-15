@@ -1,0 +1,44 @@
+name: Wrong or outdated region data
+description: A region that is missing, withdrawn, misnamed, or a field that should behave differently.
+title: '[data] '
+labels: [data]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you. Everyone whose report changes the data is thanked by name in the change log
+        (docs/changes.md). A link to an official source (a government gazette, the national post,
+        a statistics office) makes a fix quick.
+  - type: input
+    id: country
+    attributes:
+      label: Country
+      placeholder: e.g. Viet Nam (VN)
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What is wrong
+      options:
+        - A region is missing
+        - A region no longer exists
+        - A name is wrong or outdated
+        - The field should be shown, hidden, required or optional
+        - The field is called the wrong thing
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Details
+      description: What regionfield shows now, and what it should show.
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Source
+      description: Where this can be checked.
+      placeholder: https://

@@ -40,7 +40,7 @@ export interface RegionCheck {
 }
 
 /** Upper-case-free, accent-free form for forgiving name matches ("İSTANBUL" ~ "istanbul"). */
-function fold(text: string): string {
+export function fold(text: string): string {
   return text.normalize('NFD').replace(/\p{M}/gu, '').replace(/ı/g, 'i').toLowerCase().replace(/ß/g, 'ss');
 }
 

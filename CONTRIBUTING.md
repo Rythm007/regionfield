@@ -22,6 +22,8 @@ scripts/build.ts   → dist/                 what npm and the CDN serve
   of ISO subdivisions it was written for. The build fails when ISO changes that country, so
   the override is reviewed rather than left stale. `docs/sources.md` lists the reforms known
   so far and where other sources disagree.
+- When a fix comes from someone's report, add a line to the newest entry of `docs/changes.md`
+  that thanks them by name and links the issue.
 - `data/report.md` is generated. Commit it with any data change; CI checks it is current.
 
 ## Before opening a pull request

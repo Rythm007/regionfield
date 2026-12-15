@@ -35,6 +35,10 @@
       "types": "./dist/lazy.d.ts",
       "default": "./dist/lazy.js"
     },
+    "./compat": {
+      "types": "./dist/compat.d.ts",
+      "default": "./dist/compat.js"
+    },
     "./widget": {
       "types": "./dist/widget.d.ts",
       "default": "./dist/widget.js"

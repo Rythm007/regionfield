@@ -9,6 +9,8 @@ First version.
   short code or the name (case and accents forgiven when the match is unique). Also async in
   `regionfield/lazy`.
 - `regionfield/lazy`: `loadRegions`, `loadAddressField`, one chunk per country.
+- `regionfield/compat`: the API of the `iso-3166-2` package (`subdivision`, `country`, `data`,
+  `codes`) on current data, for a one-line move.
 - `regionfield/widget` and the `<script>` build: `data-country` / `data-region` selects that
   fill, label, require and hide themselves per country.
   - `data-top` pins countries to the top of the list; `data-exclude` leaves countries out.
@@ -26,5 +28,7 @@ First version.
     `governorate` added.
   - Overrides can pin the ISO subdivision count (`isoCount`), so the build fails and the
     override gets reviewed when ISO changes that country.
+- `docs/changes.md`: reforms ISO has not published yet, and a change log the monthly data
+  update writes itself.
 - `docs/sources.md`: how the data compares with Google, Shopify, CLDR and the old
   `iso-3166-2` package, country by country.

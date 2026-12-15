@@ -19,24 +19,39 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - run: cp -r sources "$RUNNER_TEMP/sources-before"
       - run: npm run sources
+      - name: Change log entry
+        run: node scripts/changes.ts "$RUNNER_TEMP/sources-before" > "$RUNNER_TEMP/changes.md"
       - run: npx playwright install --with-deps chromium
       # Pull requests opened with the default token do not start other
       # workflows, so the full check runs here and its result goes in the PR.
       - id: check
         run: npm run check
         continue-on-error: true
+      - name: Pull request text
+        env:
+          CHECK: ${{ steps.check.outcome }}
+        run: |
+          {
+            echo 'Monthly refresh by `npm run sources`.'
+            echo
+            echo "Full check (\`npm run check\`): **$CHECK**"
+            echo
+            if [ -s "$RUNNER_TEMP/changes.md" ]; then
+              echo '## What changed'
+              echo
+              cat "$RUNNER_TEMP/changes.md"
+              echo
+            fi
+            echo 'The entry above is also added to `docs/changes.md`. See `data/report.md` in the diff for'
+            echo 'what this means for each country. If the check failed, an override in'
+            echo '`data/overrides.json` may have gone stale: the build names it.'
+          } > "$RUNNER_TEMP/pr-body.md"
       - uses: peter-evans/create-pull-request@197560e40247a4a511e4a792e6dbcfbcabd37b03 # v8.1.4
         with:
           branch: data-update
           delete-branch: true
           title: Update ISO 3166 data
           commit-message: Update ISO 3166 data
-          body: |
-            Monthly refresh by `npm run sources`.
-
-            Full check (`npm run check`): **${{ steps.check.outcome }}**
-
-            See `data/report.md` in the diff for what changed for each country.
-            If the check failed, an override in `data/overrides.json` may have gone stale:
-            the build names it.
+          body-path: ${{ runner.temp }}/pr-body.md

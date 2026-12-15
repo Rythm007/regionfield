@@ -33,7 +33,9 @@ That is the whole setup. Pick a country and the region field follows it:
   and names it the way the country does: state, province, prefecture, county, parish…
 - **Current data.** Built from Debian's iso-codes and refreshed monthly. The npm package
   named `iso-3166-2`, still in wide use, was last released in 2017: checked against current ISO data, 623 of its codes no longer exist and
-  570 are missing.
+  570 are missing (`regionfield/compat` moves code over in one line). Every change to the
+  data, and every reform ISO has not caught up with yet, is logged in
+  [World subdivision changes](docs/changes.md).
 - **Small and plain.** One script of 7.5 KB gzipped; each country's list loads when it is
   picked (Türkiye is 0.8 KB). No framework, no build step, works with any back end.
 
@@ -209,6 +211,30 @@ Each country is also a JSON file, handy from any language:
 
 Each region is `[code, name, type]`, with the parent code as a fourth item when it has one.
 
+## Moving from `iso-3166-2`
+
+The `iso-3166-2` package was last released in 2017. `regionfield/compat` has the same
+functions on current data, so moving over is one line:
+
+```diff
+- import iso3166 from 'iso-3166-2';
++ import iso3166 from 'regionfield/compat';
+```
+
+`subdivision(code)`, `subdivision(country, codeOrName)`, `country(codeOrName)`, `data` and
+`codes` work as before. Checked against every one of the old package's 5,099 codes: the 4,476
+that ISO still uses come back the same, and the 623 that ISO has withdrawn now give `null`
+instead of a region that no longer exists. Other differences:
+
+- A miss is always `null` (the old package returned `{}` for a malformed code), and input of
+  the wrong type gives `null` instead of throwing.
+- Case, spaces and accents are forgiven: `subdivision('TR', 'istanbul')` finds İstanbul.
+- Names follow current ISO spelling ("Telangāna"), so a name stored from the old data may no
+  longer match; codes are the safer key.
+- Each call returns new objects; the shared data is never changed.
+- `require('regionfield/compat')` needs Node 20.19 or later (or any bundler); `import` works
+  everywhere.
+
 ## Where the data comes from
 
 1. **ISO 3166-1 and 3166-2** from Debian's [iso-codes](https://salsa.debian.org/iso-codes-team/iso-codes),
@@ -253,6 +279,12 @@ npm run sources        # download fresh upstream data into sources/
 ```
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for how the data pipeline fits together.
+
+## Found wrong data?
+
+Open a [data issue](https://github.com/Rythm007/regionfield/issues/new?template=wrong-data.yml)
+with a link to an official source. Every report that changes the data is thanked by name in
+the [change log](docs/changes.md).
 
 ## License
 
