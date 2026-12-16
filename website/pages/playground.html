@@ -1,0 +1,60 @@
+<!--{"title":"Playground","desc":"Try regionfield on a real form: pick a country, change the options, and see the HTML to copy and exactly what the form submits.","search":"An interactive playground for regionfield, the country and region dropdown library. A live address form runs the real script; options for language, top countries, value formats and data-show rebuild it, while a panel shows the HTML to copy, the event your code receives and what the form would submit.","nav":"playground","lib":["lib/auto.js"],"scripts":["playground.js"]}-->
+<section class="band phead"><div class="wrap">
+  <h1>Try it on a real form.</h1>
+  <p class="lede">This form runs the regionfield script itself, loading each country's file as your site would. Change an option and the form is rebuilt with it; the HTML on the right is what you copy.</p>
+</div></section>
+
+<section class="band tight"><div class="wrap">
+  <div class="lab">
+    <section aria-labelledby="h-form">
+      <h2 id="h-form">The form</h2>
+      <p class="hint">Pick a sample address, or choose any country in the form.</p>
+      <div class="chips" id="picks" aria-label="Sample addresses">
+        <button type="button" class="btn s" data-k="JP">Japan</button><button type="button" class="btn s" data-k="DE">Germany</button><button type="button" class="btn s" data-k="ES">Spain</button><button type="button" class="btn s" data-k="MX">Mexico</button><button type="button" class="btn s" data-k="US">United States</button><button type="button" class="btn s" data-k="TR">Türkiye</button><button type="button" class="btn s" data-k="IN">India</button>
+      </div>
+      <form id="pform">
+        <div id="live" lang="en">
+          <div class="f"><label for="country">Country</label><div id="pcwrap"></div></div>
+          <div class="f"><label for="pname">Full name</label><input type="text" id="pname" name="name" autocomplete="name"></div>
+          <div class="f"><label for="pstreet">Street address</label><input type="text" id="pstreet" name="street" autocomplete="street-address" required></div>
+          <div class="pair">
+            <div class="f"><label for="ppost">Postcode</label><input type="text" id="ppost" name="postcode" autocomplete="postal-code"></div>
+            <div class="f"><label for="pcity">City</label><input type="text" id="pcity" name="city" autocomplete="address-level2" required></div>
+          </div>
+          <div class="f" data-region-field><label for="region"><span data-region-label>Region</span> <span class="tagr" id="preq" hidden></span></label><div id="prwrap"></div></div>
+          <p class="hid" id="phid" hidden>No region line in this country's addresses, so the field is hidden and disabled and nothing is sent for it. The form goes from the city straight to submitting.</p>
+        </div>
+        <div class="row end"><button class="btn p" type="submit">Submit</button></div>
+      </form>
+
+      <h2>Options</h2>
+      <fieldset class="opts">
+        <div class="f"><label for="olang">Language</label><select id="olang"><option value="en">English</option><option value="de">Deutsch</option><option value="es">Español</option><option value="fr">Français</option><option value="it">Italiano</option><option value="nl">Nederlands</option><option value="pt">Português</option><option value="tr">Türkçe</option></select><small>The form's lang attribute: country names and field words.</small></div>
+        <div class="f"><label for="oshow">Region list</label><select id="oshow"><option value="auto">Where addresses need it</option><option value="always">Wherever one exists</option></select><small>data-show="always" suits shipping zones and tax.</small></div>
+        <div class="f"><label for="otop">Countries on top</label><input type="text" id="otop" placeholder="e.g. TR, DE, US" autocomplete="off" spellcheck="false"><small>data-top: these first, in this order.</small></div>
+        <div class="f"><label for="ocfmt">Country values</label><select id="ocfmt"><option value="code">Codes, like JP</option><option value="name">Names</option></select><small>What the country select submits.</small></div>
+        <div class="f"><label for="orfmt">Region values</label><select id="orfmt"><option value="code">ISO codes, like JP-13</option><option value="short">Short codes, like 13</option><option value="name">Names</option></select><small>What the region select submits.</small></div>
+        <div class="f end"><button type="button" class="btn g" id="preset">Reset options</button></div>
+      </fieldset>
+    </section>
+
+    <section aria-labelledby="h-html">
+      <div class="row"><h2 id="h-html">The HTML for these options</h2><button type="button" data-copy="phtml">Copy</button></div>
+      <pre id="phtml"></pre>
+      <h2>What your code receives</h2>
+      <div class="out">
+        <p class="hint">The <code>regionfield:update</code> event, after every change of country.</p>
+        <dl>
+          <dt>country</dt><dd id="ecountry"></dd>
+          <dt>field</dt><dd id="efield"></dd>
+          <dt>regions</dt><dd id="eregions"></dd>
+          <dt>required</dt><dd id="erequired"></dd>
+          <dt>disabled</dt><dd id="edisabled"></dd>
+        </dl>
+      </div>
+      <h2>What the form submits</h2>
+      <div class="sent" id="psent" role="status">Nothing sent yet.</div>
+    </section>
+  </div>
+  <p class="meta">Running regionfield {{version}} with ISO data from iso-codes {{dataVersion}}, served from this site. Nothing is sent anywhere: Submit only shows what a real form would send.</p>
+</div></section>

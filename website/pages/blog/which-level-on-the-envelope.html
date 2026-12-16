@@ -1,0 +1,37 @@
+<!--{"title":"Spain has 17 regions and 50 provinces. Which goes on the envelope?","desc":"ISO 3166-2 lists every level a country has. A form needs exactly one. How regionfield picks it, and where Google and ISO disagree.","nav":"blog","credits":true,"post":true,"date":"2026-12-15","anchors":true}-->
+<section class="band phead"><div class="wrap">
+  <span class="crumb"><a href="{root}blog.html">Blog</a></span>
+  <h1>Spain has 17 regions and 50 provinces. Which goes on the envelope?</h1>
+  <p class="meta"><time datetime="2026-12-15">{{date}}</time> · {{minutes}} minute read</p>
+</div></section>
+
+<section class="band tight"><div class="wrap">
+  <article class="prose">
+    <p>ISO 3166-2 is the standard list of the world's subdivisions: states, provinces, regions, counties. It is the obvious source for a region dropdown, and it has a trap built in. It lists every level a country has, and a form needs exactly one.</p>
+
+    <h2>Spain, twice over</h2>
+    <p>Spain has 17 autonomous communities, 50 provinces and two autonomous cities, Ceuta and Melilla. ISO lists all of them, 69 codes in all. Madrid appears twice: <code>ES-MD</code>, the Community of Madrid, and <code>ES-M</code>, the province of Madrid inside it.</p>
+    <p>A Spanish address carries the province, written after the postcode and city. So the right list for a Spanish form is the 50 provinces plus Ceuta and Melilla: 52 options. Offer the communities instead and a buyer in Málaga has to pick Andalucía, which is true but is not what goes on the envelope.</p>
+    <p>regionfield offers the 52, and keeps the link upward: each province carries its community as <code>parent</code>, so <code>getRegion('ES-M')</code> knows it sits inside <code>ES-MD</code>.</p>
+
+    <h2>How the level is chosen</h2>
+    <p>The choice comes from Google's address metadata, which records for each country which subdivision appears on addresses and what it is called. regionfield matches that level against ISO's list and keeps only the entries at that level. For most countries this is unambiguous. Italy offers its 107 provinces, not its 20 regions. France, which has both regions and departments, has no region line on its addresses at all, so the field is hidden.</p>
+    <p>Then the list is sorted the way the country expects. Japan keeps its official order, from Hokkaido in the north to Okinawa in the south. Most others sort alphabetically in their own language, so İstanbul sits where a Turkish reader looks for it.</p>
+
+    <h2>Where Google and ISO disagree</h2>
+    <p>Two good sources still disagree, and a few countries needed a decision:</p>
+    <ul>
+      <li><b>China.</b> Google lists 34 divisions, including Hong Kong, Macao and Taiwan. Those three have their own ISO 3166-1 country codes and appear as countries in the list, so regionfield offers China's 31 and keeps the other three reachable through <code>getRegion</code>.</li>
+      <li><b>Viet Nam.</b> Google still lists the old 63 provinces. On 1 July 2025 they merged into 34, and ISO has not published codes for the new ones. Offering the old list would collect addresses that no longer exist, so the field is hidden until ISO catches up.</li>
+      <li><b>Türkiye.</b> Google shows no region line. Turkish addresses end with the district and the province, and Turkish checkouts ask for the province, so regionfield shows the 81 provinces and requires one.</li>
+      <li><b>The United Kingdom.</b> Google offers an optional county. Royal Mail does not need it, so regionfield leaves it out.</li>
+    </ul>
+    <p>Each decision is written down with its reason, next to a country-by-country comparison with Shopify, CLDR and other datasets, in <a href="https://github.com/Rythm007/regionfield/blob/main/docs/sources.md">Where sources disagree</a>.</p>
+
+    <h2>A tie-breaker that did not work</h2>
+    <p>We tried OpenCage's address-formatting templates as a third opinion on whether a country's addresses have a region line. They are good display templates, but they are built on OpenStreetMap terms, where an Italian or Spanish province is a "county", not a "state". They voted "no region" for Italy and Spain, whose addresses do carry the province, so they are not used.</p>
+
+    <h2>When you need every level</h2>
+    <p>Tax rules and shipping zones sometimes need a list even where addresses do not. <code>getSubdivisions(country)</code> returns every ISO subdivision at every level, and <code>data-show="always"</code> makes the form offer a list wherever one exists. The default stays what goes on the envelope.</p>
+  </article>
+</div></section>

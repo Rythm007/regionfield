@@ -1,0 +1,35 @@
+<!--{"title":"Moving from iso-3166-2","desc":"The iso-3166-2 npm package was last released in 2017. regionfield/compat keeps its API on current ISO data, so the move is one line.","search":"A comparison of regionfield with the old iso-3166-2 npm package: data age, withdrawn and missing codes, address rules, form widget and server checks, with the one-line migration through regionfield/compat.","nav":"docs","anchors":true}-->
+<section class="band phead"><div class="wrap">
+  <span class="crumb"><a href="docs.html">Docs</a> / Moving from iso-3166-2</span>
+  <h1>Moving from iso-3166-2 takes one line.</h1>
+  <p class="lede">The iso-3166-2 package was last released in 2017 and is still installed every day. Checked against today's ISO data, 623 of its codes no longer exist and 570 current codes are missing. <code>regionfield/compat</code> keeps its API and swaps in current data.</p>
+</div></section>
+
+<section class="band tight"><div class="wrap">
+  <pre class="diff" id="mig"><span class="del">- const iso = require('iso-3166-2');</span>
+<span class="add">+ const iso = require('regionfield/compat');</span></pre>
+  <p class="more"><button type="button" class="btn s" data-copy="mig">Copy</button></p>
+  <div class="tw"><table class="cmp">
+    <thead><tr><th></th><th>iso-3166-2</th><th>regionfield</th></tr></thead>
+    <tbody>
+      <tr><td>Last data update</td><td>2017</td><td class="yes">Every month, automatically</td></tr>
+      <tr><td>Codes ISO has withdrawn, still listed</td><td>623</td><td class="yes">0</td></tr>
+      <tr><td>Current codes missing</td><td>570</td><td class="yes">0</td></tr>
+      <tr><td>Knows which level goes on an address</td><td>No</td><td class="yes">Yes, for all {{countries}} countries</td></tr>
+      <tr><td>Required, optional or hidden per country</td><td>No</td><td class="yes">Yes</td></tr>
+      <tr><td>Form widget</td><td>No</td><td class="yes">7.5 KB script, 8 languages</td></tr>
+      <tr><td>Server-side check</td><td>No</td><td class="yes">checkRegion(country, value)</td></tr>
+      <tr><td>TypeScript types</td><td>No</td><td class="yes">Included</td></tr>
+    </tbody></table></div>
+</div></section>
+
+<section class="band sec"><div class="wrap">
+  <div class="prose">
+    <h2>What the compat layer covers</h2>
+    <p><code>regionfield/compat</code> offers the old package's <code>subdivision</code>, <code>country</code>, <code>data</code> and <code>codes</code>, with the same shapes, built from current ISO data. Code that reads them keeps working; the answers are simply up to date.</p>
+    <h2>What changes in the answers</h2>
+    <p>The old data differs from today's in 111 countries. The largest changes are North Macedonia, Estonia and Latvia (municipal reforms), China (new code letters), Czechia, Iceland, Greece, France and the United Kingdom. India's Telangana is <code>IN-TS</code>, not <code>IN-TG</code>. If you store codes, look for withdrawn ones in your database before you switch; <code>checkRegion</code> tells you which saved values are no longer valid.</p>
+    <h2>When you are ready for more</h2>
+    <p>The compat layer only answers what the old package answered. For address forms, move to <code>getRegions</code> and <code>getAddressField</code>, which also say which level to offer, what to call it and whether to ask at all. <a href="docs.html#api">See the API</a>.</p>
+  </div>
+</div></section>

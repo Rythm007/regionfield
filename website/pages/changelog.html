@@ -1,0 +1,51 @@
+<!--{"title":"Changelog","desc":"Every regionfield release, every change to its data, and the subdivision reforms ISO 3166-2 has not published yet.","search":"The regionfield changelog: package releases, changes to the ISO 3166-2 data made by the monthly update, and a list of world subdivision reforms that ISO has not caught up with.","nav":"changelog","credits":true,"anchors":true}-->
+<section class="band phead"><div class="wrap">
+  <h1>Changelog</h1>
+  <p class="lede">Releases of the package, changes to its data, and the reforms ISO has not caught up with yet. The data update runs on the 3rd of every month and writes its changes here in plain words.</p>
+  <p class="meta">Follow it as a feed: <a href="https://github.com/Rythm007/regionfield/commits/main/docs/changes.md.atom">data changes</a> or <a href="https://github.com/Rythm007/regionfield/releases.atom">releases</a>.</p>
+</div></section>
+
+<section class="band tight"><div class="wrap">
+  <h2>Waiting for ISO</h2>
+  <p class="intro">Reforms in force that ISO 3166-2 does not show yet. When ISO publishes codes for them, the monthly update picks them up; where regionfield works around the gap, the build stops until the workaround is reviewed.</p>
+  <div class="data one">
+    <div class="log">
+      <div><time>July 2025</time><p><b>Viet Nam</b> merged 63 provinces into 34. The region field is hidden rather than offer the old list.</p></div>
+      <div><time>2025</time><p><b>Italy</b> reorganised Sardinia: Sud Sardegna abolished, Gallura Nord-Est Sardegna and others restored. ISO's provinces are listed, with Sud Sardegna (SU).</p></div>
+      <div><time>September 2024</time><p><b>Angola</b> went from 18 provinces to 21 (Cuando, Cubango, Icolo e Bengo, Moxico Leste). Field hidden, as in Google's address rules.</p></div>
+      <div><time>January 2024</time><p><b>Norway</b> went from 11 counties to 15. Field hidden, as in Google's address rules.</p></div>
+      <div><time>2023</time><p><b>Ethiopia</b> split the Southern Nations, Nationalities and Peoples' Region into South and Central Ethiopia. Field hidden, as in Google's address rules.</p></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band sec"><div class="wrap">
+  <h2>Releases</h2>
+  <div class="rels">
+    <article class="rel" id="v0-1-0">
+      <div><h3>0.1.0</h3><time datetime="2026-12-15">December 15, 2026</time></div>
+      <div>
+        <p>First version. Data: iso-codes 4.20.1, {{countries}} countries, {{subdivisions}} subdivisions; region field shown for {{shown}} countries.</p>
+        <ul>
+          <li><code>getCountries</code>, <code>getCountry</code>, <code>getRegions</code>, <code>getSubdivisions</code>, <code>getRegion</code>, <code>getAddressField</code>.</li>
+          <li><code>checkRegion(country, value)</code>: server-side check of a submitted region. Takes the code, the short code or the name, with case and accents forgiven when the match is unique. Also async in <code>regionfield/lazy</code>.</li>
+          <li><code>regionfield/lazy</code>: <code>loadRegions</code> and <code>loadAddressField</code>, one chunk per country.</li>
+          <li><code>regionfield/compat</code>: the API of the <code>iso-3166-2</code> package on current data, for a one-line move.</li>
+          <li>The <code>&lt;script&gt;</code> build and <code>regionfield/widget</code>: <code>data-country</code> and <code>data-region</code> selects that fill, label, require and hide themselves per country, with <code>data-top</code>, <code>data-exclude</code> and <code>data-show="always"</code>.</li>
+          <li>Field words in 8 languages: English, Deutsch, Español, Français, Italiano, Nederlands, Português, Türkçe.</li>
+          <li>Viet Nam: field hidden until ISO follows the 2025 merger. China: Hong Kong, Macao and Taiwan left out of the list, since they have country codes of their own. Romania: labelled "county" rather than ISO's "department".</li>
+        </ul>
+      </div>
+    </article>
+  </div>
+</div></section>
+
+<section class="band sec"><div class="wrap">
+  <h2>Data changes</h2>
+  <div class="rels">
+    <article class="rel">
+      <div><h3>4.20.1</h3><time datetime="2026-12-15">December 15, 2026</time></div>
+      <div><p>First snapshot of iso-codes 4.20.1: {{countries}} countries and {{subdivisions}} subdivisions. Every change from here on is recorded below this line by the monthly update.</p></div>
+    </article>
+  </div>
+</div></section>

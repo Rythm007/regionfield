@@ -1,0 +1,93 @@
+<!--{"title":"regionfield","desc":"Country and region dropdowns that follow each country's address rules: the right list, the right name, required only where the post needs it.","search":"The home page of regionfield, an open-source library for country and region fields in address forms. A monitor beside the story shows a US checkout failing for Germany, Japan and Mexico until the regionfield button fixes it, over a faint wall of real region codes. Below: why forms break, why the project can be trusted, questions, two blog posts and the three rules the field follows.","nav":"","scripts":["home.js"]}-->
+<div class="band story" data-field-codes>
+    <div class="wrap sgrid">
+    <div class="left">
+      <div class="hero-copy">
+        <h1>Address forms that know every country.</h1>
+        <p class="lede">Most checkout forms ask everyone for a US-style "State". regionfield gives each country the region field its post actually uses: the right list, the right name, required only where it matters, and gone where it does not exist.</p>
+        <div class="cta"><a class="btn p" href="playground.html">Try the playground</a><a class="btn g" href="docs.html">Read the docs</a></div>
+        <div class="install"><code id="inst">&lt;script src="https://cdn.jsdelivr.net/npm/regionfield"&gt;&lt;/script&gt;</code><button type="button" data-copy="inst">Copy</button></div>
+        <dl class="facts"><div><dt>{{countries}}</dt><dd>countries and territories</dd></div><div><dt>{{subdivisions}}</dt><dd>regions with ISO codes</dd></div><div><dt>7.5 KB</dt><dd>gzipped, no dependencies</dd></div><div><dt>Monthly</dt><dd>data refresh from ISO</dd></div></dl>
+      </div>
+      <section class="step" data-c="DE"><span class="n">Germany</span><h2>Some countries have no region at all.</h2><p>A German address is three lines: the name, the street and number, then the postcode and city. Nothing goes between them. Germany has 16 states, so lists copied from ISO include them, and forms start asking for one that Deutsche Post never reads.</p><p>Made required, that field blocks real orders or collects whatever the buyer picks to get past it. regionfield hides it for Germany and for every country whose post has no use for a region, the Netherlands, Sweden, France and the United Kingdom among them, and sends nothing for it.</p><ul><li>Region field shown in {{shown}} countries, hidden in the rest</li><li>A hidden field is never left required and empty</li><li>Your form layout closes the gap on its own</li></ul></section>
+      <section class="step" data-c="JP"><span class="n">Japan</span><h2>The list comes in the order people expect.</h2><p>Japanese addresses start with one of 47 prefectures, and people know them in the official order, which runs north to south from Hokkaido to Okinawa. An alphabetical list opens with Aichi and makes every buyer hunt for their own.</p><p>regionfield keeps a country's native order where it has one. It names the field Prefecture instead of State, and it marks the field required, because a parcel without a prefecture is a parcel that may not arrive.</p><ul><li>Native ordering where a country has one</li><li>The country's own word: state, province, prefecture, county, emirate</li><li>Labels in eight languages, country names in all of them</li></ul></section>
+      <section class="step" data-c="MX"><span class="n">Mexico</span><h2>Required only where the post needs it.</h2><p>Mexican addresses can name the state and many people write it, but the postcode already places the address, and mail arrives without it. Google's address data lists the state as optional for Mexico, as it does for Argentina and Nigeria.</p><p>regionfield shows all 32 states, Ciudad de México included, and leaves the field optional. Nobody is stopped at checkout for a line the carrier does not need, and anyone who fills it in still sends you a clean ISO code.</p><ul><li>Required, optional or hidden, per country</li><li>Your own validation keeps working as it does today</li><li>One rule set for the browser and the server</li></ul></section>
+      
+    </div>
+    <div class="right"><div class="pin" data-field-pinned>
+      <div class="mon" id="mon">
+        <div class="scr"><div class="vp">
+          <div class="wbar"><i></i><i></i><i></i><span class="url">shop.example/checkout</span></div>
+          <div class="form">
+            <div class="t">Shipping address <span class="done-flag" id="mflag" hidden>Germany</span><button class="fix" type="button" id="fix" aria-label="Add regionfield to this form" title="Add regionfield"><!--LOGO lg--><i aria-hidden="true">+</i></button></div>
+            <div class="fl"><label>Country</label><div class="in"><span id="mcountry">Germany</span><small>▾</small></div></div>
+            <div class="fl"><label>Street</label><div class="in"><span id="mstreet">Torstraße 12</span></div></div>
+            <div class="reg" id="mreg"><div class="fl"><label for="min"><span id="mlabel">State</span><em class="req" id="mtag">Required</em></label><select class="in sel bad" id="min" aria-describedby="merr"></select><span class="emsg" id="merr"><svg viewBox="0 0 12 12"><circle cx="6" cy="6" r="5.5" fill="#b3261e"/><path d="M6 3v3.6M6 8.4v.2" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/></svg><span id="merrt">Select a state</span></span></div></div>
+            <div class="note" id="mnote"><!--LOGO nl--><span><b>regionfield:</b> <span id="mnotetext">Region hidden: German addresses have none</span></span></div>
+            <div class="fl"><label>Postcode and city</label><div class="in"><span id="mcity">10119 Berlin</span></div></div>
+            <button class="pay" type="button" id="mpay">Place order</button>
+            <div class="okmsg" id="mok" role="status" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7.5" fill="#3f6b48"/><path d="M4.6 8.3l2.2 2.2 4.6-4.8" stroke="#fff" stroke-width="1.7" fill="none"/></svg><span><b>Order placed.</b> <span id="moktext"></span></span></div>
+          </div>
+          <div class="code" id="mcode"><span>&lt;!-- added --&gt;</span><br>&lt;script src=".../regionfield"&gt;&lt;/script&gt;</div>
+        </div></div>
+        <div class="stand"></div><div class="base"></div>
+      </div>
+      <p class="mcap" id="mcap"><span id="capt"></span> <button type="button" id="toggle2">Show the broken form again</button></p>
+    </div></div>
+  </div>
+</div>
+
+<section class="band sec" id="problem"><div class="wrap">
+  <h2>The same checkout breaks differently in every country.</h2>
+  <p class="intro">A region field copied from a US form fails in four predictable ways. Each one costs orders, support tickets or returned parcels, and each one comes from the data, not from your code.</p>
+  <div class="cols">
+    <div><h3>A field that should not exist</h3><p>Germany, France and the UK write no region on letters. A required State field stops the order or collects nonsense.</p></div>
+    <div><h3>The wrong level</h3><p>Spain has 17 communities and 50 provinces; Italy has regions and 107 provinces. The envelope uses one of them.</p></div>
+    <div><h3>Codes that went away</h3><p>India's Telangana moved from <code>IN-TG</code> to <code>IN-TS</code>. The most installed list on npm still ships 623 codes ISO withdrew after 2017.</p></div>
+    <div><h3>Required in the wrong places</h3><p>Mexico, Argentina and Nigeria show a state list, but mail arrives without it. Forcing it adds friction for nothing.</p></div>
+  </div>
+</div></section>
+
+<section class="band sec" id="trust"><div class="wrap">
+  <h2>Why you can rely on it at checkout.</h2>
+  <p class="intro">A region field sits on the path to every order. These are the things you can check for yourself, not promises.</p>
+  <div class="trust">
+    <div><b>{{tests}}</b><h3>Tests on every change</h3><p>131 unit tests and 77 in a real browser, one of which loads all {{countries}} country files. They run on every push and pull request.</p></div>
+    <div><b>0</b><h3>Dependencies</h3><p>Installing regionfield installs nothing else. No packages you did not choose, no supply chain behind it.</p></div>
+    <div><b>Signed</b><h3>Releases you can trace</h3><p>Each npm version is built and published by a public GitHub workflow. npm provenance links the package to the exact commit that produced it.</p></div>
+    <div><b>2</b><h3>Sources you can check</h3><p>Lists come from Debian's iso-codes, checksum-verified on every update; the rules from Google's address metadata. Both are compared with seven other datasets in the open.</p></div>
+    <div><b>Monthly</b><h3>Changes in public</h3><p>On the 3rd of each month a workflow fetches both sources, rebuilds, runs the tests and opens a pull request that lists every change in plain words.</p></div>
+    <div><b>None</b><h3>Tracking</h3><p>The package sends nothing anywhere: the script only loads country files from where you host it. This site sets no cookies and loads nothing from other sites.</p></div>
+  </div>
+</div></section>
+
+<section class="band sec" id="faq"><div class="wrap">
+  <h2>Questions</h2>
+  <div class="faq">
+    <details open><summary>Does it work with React, Vue or Svelte?</summary><p>Yes. Let your framework render the options and use the data functions: getRegions for the list and getAddressField for the label and rules. The drop-in script is for plain HTML forms and server-rendered pages.</p></details>
+    <details><summary>Does it send my visitors' data anywhere?</summary><p>No. The data functions run on your server or in the browser with no network at all. The script tag loads one small file for the country a visitor picks, from the same place the script came from, and nothing else.</p></details>
+    <details><summary>How big is it?</summary><p>The script is 7.5 KB gzipped. Each country's list loads only when that country is picked, so a visitor downloads one small file, not the whole world.</p></details>
+    <details><summary>Can I check addresses on the server?</summary><p>checkRegion(country, value) accepts a code, a short code or a name, forgives case and accents when the match is unique, and returns the matched region with its ISO code, or the reason it failed.</p></details>
+    <details><summary>What if ISO changes a country's regions?</summary><p>The monthly update picks it up, the changelog records it, and a new version is published. Reforms that ISO has not listed yet are tracked on the <a href="changelog.html">changelog</a>.</p></details>
+    <details><summary>What does it cost, and under which licence?</summary><p>Nothing. The code is MIT. The ISO data keeps the LGPL licence of Debian's iso-codes, which allows use in closed-source products.</p></details>
+  </div>
+</div></section>
+
+<section class="band sec" id="blog"><div class="wrap">
+  <h2>From the blog</h2>
+  <div class="posts">
+<!--POSTS 2-->
+  </div>
+  <p class="more"><a href="blog.html">All posts</a></p>
+</div></section>
+
+<section class="band sec" id="rules"><div class="wrap">
+  <h2>Three rules, one for each country.</h2>
+  <p class="intro">Every country gets exactly one of these, from Google's address metadata. The script applies it to your form; the data functions hand it to your own code.</p>
+  <div class="rules">
+    <article><span class="tagr req">Required</span><b>{{required}}<small>countries</small></b><p>The field is shown and marked required. The browser will not submit the form without a region, and checkRegion rejects an empty value.</p><ul><li>{{requiredSome}}…</li></ul></article>
+    <article><span class="tagr opt">Optional</span><b>{{optional}}<small>countries</small></b><p>The field is shown but can be left empty. Buyers who fill it in send a clean ISO code; buyers who skip it are not stopped, because mail arrives without it.</p><ul><li>{{optionalSome}}…</li></ul></article>
+    <article><span class="tagr hidn">Hidden</span><b>{{hidden}}<small>countries</small></b><p>The field is removed with its label and disabled, so it is neither submitted nor validated. These addresses have no region line.</p><ul><li>Germany, France, the United Kingdom, the Netherlands, Sweden…</li></ul></article>
+  </div>
+  <p class="more"><a href="countries.html">See the rule for every country</a></p>
+</div></section>

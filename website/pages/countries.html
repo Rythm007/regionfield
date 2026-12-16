@@ -1,0 +1,21 @@
+<!--{"title":"Countries","desc":"The region field for all 249 countries and territories: what it is called, how many options it has, and whether it is required, optional or hidden.","search":"A searchable table of all 249 countries in regionfield. Each row shows the region field's name, the number of options and whether it is required, optional or hidden; opening a row lists every region with its ISO 3166-2 code.","nav":"countries","scripts":["countries.js"]}-->
+<section class="band phead"><div class="wrap">
+  <h1>Every country, and what its region field does.</h1>
+  <p class="lede">{{countries}} countries and territories. {{required}} ask for a region and require it, {{optional}} ask for it as optional, and the other {{hidden}} have no region on their addresses. Open a country to see its full list with ISO codes.</p>
+</div></section>
+
+<section class="band tight"><div class="wrap">
+  <div class="tools">
+    <label for="cq" class="sr">Search countries</label>
+    <input id="cq" type="search" placeholder="Search by name or code" autocomplete="off">
+    <div class="seg" id="cseg" role="group" aria-label="Show">
+      <button type="button" data-f="all" aria-pressed="true">All</button><button type="button" data-f="required" aria-pressed="false">Required</button><button type="button" data-f="optional" aria-pressed="false">Optional</button><button type="button" data-f="hidden" aria-pressed="false">Hidden</button>
+    </div>
+  </div>
+  <p class="count" id="ccount" role="status">Loading…</p>
+  <div class="tw near"><table class="ctable">
+    <thead><tr><th>Country</th><th>Field name</th><th>Options</th><th>On the form</th><th class="hide-s">ISO subdivisions</th></tr></thead>
+    <tbody id="cbody"></tbody>
+  </table></div>
+  <p class="meta">"Options" is what the form offers; "ISO subdivisions" counts every level ISO 3166-2 lists. Spain, for example, offers its 52 provinces and cities, not its 17 autonomous communities. Data: iso-codes {{dataVersion}}.</p>
+</div></section>

@@ -1,0 +1,146 @@
+<!--{"title":"Docs","desc":"How to add regionfield to a form, use its data in JavaScript and check addresses on the server: every attribute, function and option.","search":"The documentation for regionfield: installing the drop-in script, the HTML attributes, the JavaScript API with getRegions, getAddressField and checkRegion, framework use, lazy loading, self-hosting and languages.","nav":"docs","credits":true,"scripts":["docs.js"],"anchors":true}-->
+<section class="band phead"><div class="wrap">
+  <h1>Docs</h1>
+  <p class="lede">Two attributes in the browser, one function on the server. Start with the tab that matches your stack; the reference below covers every attribute and function.</p>
+</div></section>
+
+<section class="band tight"><div class="wrap">
+  <div class="tabs" role="tablist" id="tabs" aria-label="Ways to install">
+    <button role="tab" type="button" id="tb0" aria-controls="tp0" aria-selected="true">Script tag</button><button role="tab" type="button" id="tb1" aria-controls="tp1" aria-selected="false">npm and frameworks</button><button role="tab" type="button" id="tb2" aria-controls="tp2" aria-selected="false">Server check</button>
+  </div>
+  <div class="panel" role="tabpanel" id="tp0" aria-labelledby="tb0"><pre id="c0"><span class="c">&lt;!-- once, anywhere on the page --&gt;</span>
+&lt;script src=<span class="s">"https://cdn.jsdelivr.net/npm/regionfield"</span>&gt;&lt;/script&gt;
+
+&lt;select name=<span class="s">"country"</span> <span class="k">data-country</span>&gt;&lt;/select&gt;
+&lt;select name=<span class="s">"region"</span>  <span class="k">data-region</span>&gt;&lt;/select&gt;</pre><div><p>Mark two selects and add the script. It fills the country list, then fills, labels, requires or hides the region field whenever the country changes.</p><ul><li>No build step, works with any back end</li><li>Each country's list loads when it is picked</li><li><button type="button" class="btn s" data-copy="c0">Copy</button></li></ul></div></div>
+  <div class="panel" role="tabpanel" id="tp1" aria-labelledby="tb1" hidden><pre id="c1"><span class="c"># npm install regionfield</span>
+<span class="k">import</span> { getRegions, getAddressField } <span class="k">from</span> <span class="s">'regionfield'</span>;
+
+getAddressField(<span class="s">'JP'</span>);
+<span class="c">// { show: true, required: true, label: 'prefecture' }</span>
+
+getRegions(<span class="s">'JP'</span>).map((r) =&gt; r.name);
+<span class="c">// ['Hokkaido', 'Aomori', 'Iwate', …]</span></pre><div><p>Render the options yourself in React, Vue, Svelte or anything else. Types are included.</p><ul><li>regionfield/lazy loads one country at a time</li><li>No dependencies</li><li><button type="button" class="btn s" data-copy="c1">Copy</button></li></ul></div></div>
+  <div class="panel" role="tabpanel" id="tp2" aria-labelledby="tb2" hidden><pre id="c2"><span class="k">import</span> { checkRegion } <span class="k">from</span> <span class="s">'regionfield'</span>;
+
+checkRegion(<span class="s">'ES'</span>, <span class="s">'madrid'</span>);
+<span class="c">// { valid: true, region: { code: 'ES-M', name: 'Madrid', … } }</span>
+
+checkRegion(<span class="s">'IN'</span>, <span class="s">'IN-TG'</span>);
+<span class="c">// { valid: false, error: 'region' }: withdrawn by ISO</span></pre><div><p>Check what the browser sent before you save it. Codes, short codes and names are accepted; case and accents are forgiven when the match is unique.</p><ul><li>Returns the matched region, or why it failed</li><li>Same data as the browser</li><li><button type="button" class="btn s" data-copy="c2">Copy</button></li></ul></div></div>
+</div></section>
+
+<section class="band sec"><div class="wrap split">
+  <div class="prose">
+    <h2 id="html">In HTML</h2>
+    <p>Add the script once, then mark your selects. Every attribute is optional except <code>data-country</code> and <code>data-region</code>.</p>
+<pre><code>&lt;form&gt;
+  &lt;label for="country"&gt;Country&lt;/label&gt;
+  &lt;select id="country" name="country" data-country data-selected="auto"&gt;&lt;/select&gt;
+
+  &lt;div data-region-field&gt;
+    &lt;label for="region" data-region-label&gt;Region&lt;/label&gt;
+    &lt;select id="region" name="region" data-region&gt;&lt;/select&gt;
+  &lt;/div&gt;
+&lt;/form&gt;</code></pre>
+    <div class="tw"><table class="attrs">
+      <thead><tr><th>On</th><th>Attribute</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td>country select</td><td><code>data-country</code></td><td>Fills it with every country, named and sorted in the page language</td></tr>
+        <tr><td></td><td><code>data-countries="TR,DE,US"</code></td><td>Offers only these countries</td></tr>
+        <tr><td></td><td><code>data-exclude="RU,BY"</code></td><td>Offers every country but these</td></tr>
+        <tr><td></td><td><code>data-top="TR,DE"</code></td><td>Puts these first, in this order, above a separator line</td></tr>
+        <tr><td></td><td><code>data-selected="TR"</code></td><td>Starts with this country; <code>auto</code> guesses from the browser language</td></tr>
+        <tr><td></td><td><code>data-format="name"</code></td><td>Option values are country names instead of codes</td></tr>
+        <tr><td>region select</td><td><code>data-region</code></td><td>Filled for the chosen country; hidden when that country has no region line</td></tr>
+        <tr><td></td><td><code>data-selected="TR-34"</code></td><td>Starts with this region, for example when editing a saved address</td></tr>
+        <tr><td></td><td><code>data-format="short"</code></td><td>Option values like <code>34</code> or <code>CA</code> instead of <code>TR-34</code> or <code>US-CA</code></td></tr>
+        <tr><td></td><td><code>data-format="name"</code></td><td>Option values are region names</td></tr>
+        <tr><td></td><td><code>data-show="always"</code></td><td>Offers the list for every country that has one, for example for shipping zones</td></tr>
+        <tr><td>any wrapper</td><td><code>data-region-field</code></td><td>Shown and hidden together with the region select</td></tr>
+        <tr><td>any element</td><td><code>data-region-label</code></td><td>Its text becomes the country's word: State, Province, Prefecture…</td></tr>
+      </tbody>
+    </table></div>
+    <h3>Good to know</h3>
+    <ul>
+      <li><b>What gets submitted.</b> A hidden region select is also disabled, so it is neither submitted nor validated. <code>required</code> follows the country; put <code>required</code> on the select yourself to make it required whenever it is shown.</li>
+      <li><b>Saved values.</b> Options you render as <code>selected</code> and <code>data-selected</code> values are kept, and resetting the form goes back to them.</li>
+      <li><b>Two addresses in one form.</b> Billing and shipping fields pair up in document order. To pair them explicitly, give both the same name: <code>data-country="shipping"</code> and <code>data-region="shipping"</code>.</li>
+      <li><b>Fields added later.</b> Call <code>regionfield.enhance()</code> after inserting them.</li>
+      <li><b>Setting the country from code.</b> Set the value, then tell the field: <code>select.dispatchEvent(new Event('change'))</code>.</li>
+    </ul>
+
+    <h2 id="events">Events and languages</h2>
+    <p>After every change the region select fires <code>regionfield:update</code>. Its detail holds the country code, its rules and the regions now offered.</p>
+<pre><code>document.addEventListener('regionfield:update', (event) =&gt; {
+  const { country, field, regions } = event.detail;
+  console.log(country, field?.label, regions.length);
+});</code></pre>
+    <p>Country names come from the browser in any language, following the nearest <code>lang</code> attribute. The words regionfield writes itself (State, Province, Choose…) ship in English, Dutch, French, German, Italian, Portuguese, Spanish and Turkish. For other languages, set your own words in the event listener above.</p>
+
+    <h2 id="api">In JavaScript</h2>
+<pre><code>import { checkRegion, getAddressField, getCountries, getRegion, getRegions } from 'regionfield';
+
+getRegions('TR');      // [{ code: 'TR-01', name: 'Adana', type: 'Province' }, … 81 provinces]
+getAddressField('US'); // { show: true, required: true, label: 'state' }
+getAddressField('DE'); // { show: false, required: false, label: 'state' }
+getRegion('tr-34');    // { code: 'TR-34', name: 'İstanbul', type: 'Province' }
+checkRegion('TR', '34'); // { valid: true, region: { code: 'TR-34', … } }</code></pre>
+    <div class="tw"><table class="api">
+      <thead><tr><th>Function</th><th>Returns</th></tr></thead>
+      <tbody>
+        <tr><td><code>getCountries(locale?)</code></td><td>All {{countries}} ISO 3166-1 countries, named and sorted in <code>locale</code></td></tr>
+        <tr><td><code>getCountry(code, locale?)</code></td><td>One country, by <code>TR</code>, <code>TUR</code> or <code>792</code></td></tr>
+        <tr><td><code>getRegions(country)</code></td><td>The regions an address form should offer, sorted for display</td></tr>
+        <tr><td><code>getSubdivisions(country)</code></td><td>Every ISO 3166-2 subdivision of the country, all levels, in code order</td></tr>
+        <tr><td><code>getRegion(code)</code></td><td>One subdivision, at any level, by its ISO 3166-2 code</td></tr>
+        <tr><td><code>getAddressField(country)</code></td><td><code>{ show, required, label }</code> for the country's region field</td></tr>
+        <tr><td><code>checkRegion(country, value)</code></td><td>Whether a submitted region may be stored</td></tr>
+        <tr><td><code>dataVersion</code></td><td>The iso-codes release the data comes from ({{dataVersion}})</td></tr>
+      </tbody>
+    </table></div>
+    <p>Codes are case-insensitive. Bad input gives <code>[]</code> or <code>undefined</code>; nothing throws. Regions nested in another region carry its code as <code>parent</code>. Every call returns new objects, so changing them is safe.</p>
+
+    <h2 id="server">Checking on the server</h2>
+    <p><code>checkRegion</code> takes whatever the form sent (the code <code>TR-34</code>, the short code <code>34</code> or the name <code>İstanbul</code>, in any case) and answers <code>{ valid, error?, region? }</code>. <code>error</code> is <code>"country"</code> for an unknown country, <code>"required"</code> when the value is empty but the country needs a region, and <code>"region"</code> when the value is not one of the country's regions.</p>
+<pre><code>const result = checkRegion(body.country, body.region);
+if (!result.valid) return reply.status(400).send({ field: 'region', error: result.error });
+saveAddress({ ...body, region: result.region?.code ?? '' });</code></pre>
+
+    <h2 id="frameworks">React, Vue and other frameworks</h2>
+    <p>Let the framework render the options and use the data functions, not the HTML widget:</p>
+<pre><code>import { getAddressField, getRegions } from 'regionfield';
+
+function RegionSelect({ country, value, onChange }) {
+  const field = getAddressField(country);
+  if (!field?.show) return null;
+  return (
+    &lt;select required={field.required} value={value} onChange={(e) =&gt; onChange(e.target.value)}&gt;
+      &lt;option value=""&gt;Select…&lt;/option&gt;
+      {getRegions(country).map((r) =&gt; &lt;option key={r.code} value={r.code}&gt;{r.name}&lt;/option&gt;)}
+    &lt;/select&gt;
+  );
+}</code></pre>
+
+    <h2 id="lazy">Smaller browser bundles</h2>
+    <p>The main entry holds every country (54 KB gzipped), which suits servers. In a browser bundle, load one country at a time; bundlers split each country into its own chunk.</p>
+<pre><code>import { loadAddressField, loadRegions } from 'regionfield/lazy';
+
+const regions = await loadRegions('TR'); // loads only Türkiye</code></pre>
+    <p>The form behaviour without the CDN script: <code>import { enhance } from 'regionfield/widget'</code>, then call <code>enhance()</code>.</p>
+
+    <h2 id="hosting">Hosting it yourself</h2>
+    <p>Copy <code>dist/auto.js</code> and <code>dist/regions/</code> side by side; the script finds the country files next to itself. This site does exactly that. With a Content Security Policy, allow the script's origin in <code>script-src</code> and <code>connect-src</code>.</p>
+    <p>To pin a version, use <code>https://cdn.jsdelivr.net/npm/regionfield@{{version}}/dist/auto.js</code>. It never changes, so it can carry an <code>integrity</code> hash with <code>crossorigin="anonymous"</code>; the country files it loads come from the same pinned folder. The script writes text only, never HTML.</p>
+    <p>Each country is also a plain JSON file, handy from any language: <code>regionfield/regions/TR.json</code> from npm.</p>
+
+    <h2 id="compat">Coming from iso-3166-2</h2>
+    <p><code>regionfield/compat</code> keeps the old package's API on current data, so the move is one line. <a href="compare.html">What changes, and what you gain</a>.</p>
+  </div>
+  <aside aria-label="On this page">
+    <h2>On this page</h2>
+    <a href="#html">In HTML</a><a href="#events">Events and languages</a><a href="#api">In JavaScript</a><a href="#server">Checking on the server</a><a href="#frameworks">React, Vue and others</a><a href="#lazy">Smaller bundles</a><a href="#hosting">Hosting it yourself</a><a href="#compat">Coming from iso-3166-2</a>
+    <h2 class="next">Try it</h2>
+    <a href="playground.html">Playground</a><a href="countries.html">Every country's rule</a>
+  </aside>
+</div></section>

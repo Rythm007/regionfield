@@ -1,0 +1,37 @@
+<!--{"title":"623 region codes changed since 2017","desc":"We compared the most installed ISO 3166-2 package on npm with today's list. The withdrawn codes, the renamed provinces and what to do about them.","nav":"blog","credits":true,"post":true,"date":"2026-12-15","anchors":true}-->
+<section class="band phead"><div class="wrap">
+  <span class="crumb"><a href="{root}blog.html">Blog</a></span>
+  <h1>623 region codes changed since 2017</h1>
+  <p class="meta"><time datetime="2026-12-15">{{date}}</time> · {{minutes}} minute read</p>
+</div></section>
+
+<section class="band tight"><div class="wrap">
+  <article class="prose">
+    <p>The npm package called <code>iso-3166-2</code> was last released in 2017. It is still installed every day, by projects that picked it because the name says exactly what it holds. The name is still right. The data is not.</p>
+
+    <h2>What we compared</h2>
+    <p>We took every subdivision code in the package and compared it with ISO 3166-2 as published today in Debian's iso-codes, which regionfield is built from, and checked that list in turn against the PyPI package that tracks ISO's own online platform. All {{subdivisions}} current codes matched.</p>
+    <p>Against that list, the 2017 package differs in 111 countries:</p>
+    <ul>
+      <li><b>623 of its codes no longer exist.</b> ISO withdrew them, merged them or gave them new codes.</li>
+      <li><b>570 current codes are missing.</b> Regions created or renumbered since 2017 are not in it at all.</li>
+    </ul>
+
+    <h2>Where the changes are</h2>
+    <p>The largest are municipal reforms that replaced whole lists: North Macedonia, Estonia and Latvia. China changed the letters of its province codes. Czechia, Iceland, Greece, France and the United Kingdom all reorganised large parts of theirs.</p>
+    <p>Smaller changes matter just as much to the people they affect. In India, ISO replaced four state codes in 2023: Chhattisgarh, Odisha, Telangana and Uttarakhand moved from <code>CT</code>, <code>OR</code>, <code>TG</code> and <code>UT</code> to <code>CG</code>, <code>OD</code>, <code>TS</code> and <code>UK</code>. A form on the old data still offers <code>IN-TG</code> for Telangana, and a system on the new data rejects it.</p>
+    <p>Old packages are not the only place old codes live. Shopify's open address data still uses India's pre-2023 codes and the Philippines' single Maguindanao from before it was split in two. The codes in your database came from somewhere; it is worth knowing where.</p>
+
+    <h2>What to do about it</h2>
+    <p>If you use <code>iso-3166-2</code>, the move is one line. <code>regionfield/compat</code> offers the same API on current data:</p>
+<pre><code>- const iso = require('iso-3166-2');
++ const iso = require('regionfield/compat');</code></pre>
+    <p>Before you switch, look at the codes you have already stored. <code>checkRegion</code> tells you which saved values are still valid:</p>
+<pre><code>import { checkRegion } from 'regionfield';
+
+checkRegion('IN', 'IN-TG'); // { valid: false, error: 'region' }
+checkRegion('IN', 'IN-TS'); // { valid: true, region: { code: 'IN-TS', name: 'Telangāna', … } }</code></pre>
+    <p>Then keep it current without thinking about it. regionfield's data is refreshed from ISO every month, and every change is written in the <a href="{root}changelog.html">changelog</a>, including reforms ISO has not published yet, such as Viet Nam's 2025 merger of 63 provinces into 34.</p>
+    <p>The full comparison, country by country, is on the <a href="{root}compare.html">migration page</a>.</p>
+  </article>
+</div></section>
