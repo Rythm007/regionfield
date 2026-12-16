@@ -3,6 +3,18 @@
 Thank you for helping. Bug reports with a country code and what you expected are the most
 useful thing you can send: "Country XX lists Y, but addresses there use Z".
 
+## Run it locally
+
+With Node.js 22 or newer:
+
+```sh
+npm install
+npm run demo
+```
+
+Then open http://localhost:5173/examples/, the same demo page as the published one, served
+from your checkout. Edit `src/`, stop with Ctrl+C and run `npm run demo` again to see the change.
+
 ## How the pieces fit
 
 ```

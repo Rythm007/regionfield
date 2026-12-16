@@ -61,6 +61,7 @@
     "sources": "node scripts/update-sources.ts",
     "data": "node scripts/build-data.ts",
     "build": "node scripts/build.ts",
+    "demo": "node scripts/demo.ts",
     "typecheck": "npm run data && tsc -p tsconfig.json --noEmit",
     "test": "npm run data && node --test --test-reporter=spec \"test/unit/**/*.test.ts\"",
     "test:browser": "npm run build && node --test --test-reporter=spec \"test/browser/**/*.test.ts\"",
