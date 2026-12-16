@@ -1,0 +1,39 @@
+<!--{"title":"Why your checkout asks Germans for a state","desc":"Most address forms start from a US template. What breaks in other countries, and the three questions a region field has to answer for each one.","nav":"blog","credits":true,"post":true,"date":"2026-12-16","anchors":true}-->
+<section class="band phead"><div class="wrap">
+  <span class="crumb"><a href="{root}blog.html">Blog</a></span>
+  <h1>Why your checkout asks Germans for a state</h1>
+  <p class="meta"><time datetime="2026-12-16">{{date}}</time> · {{minutes}} minute read</p>
+</div></section>
+
+<section class="band tight"><div class="wrap">
+  <article class="prose">
+    <p>Open almost any checkout from outside the United States and look at the line between the street and the postcode. There is a good chance it says "State", it is required, and it offers fifty American states, or a list of regions copied from a database without asking whether anybody writes them on a letter.</p>
+    <p>The field came from a US template. On an American address the state is essential: it is part of how mail is sorted. The template spread because it worked in the first market most shops built for. Then the shops started selling abroad, and the field went with them.</p>
+
+    <h2>Three ways the same field fails</h2>
+    <p><b>It should not be there.</b> A German address is three lines: the name, the street and number, then the postcode and city. Germany has sixteen states, and lists copied from ISO include them, but Deutsche Post never reads them. The same goes for France, the Netherlands, Sweden and the United Kingdom. Of the {{countries}} countries and territories in ISO 3166-1, {{hidden}} have no region on their addresses at all. A required field there blocks real orders, or collects whatever the buyer picks to get past it.</p>
+    <p><b>It has the wrong list.</b> ISO 3166-2 lists every level a country has. Spain has 17 autonomous communities and 50 provinces, and the envelope carries the province. Italy has regions and 107 provinces, and the two-letter province follows the city. A form that offers the wrong level asks a question the buyer cannot answer correctly.</p>
+    <p><b>It is required in the wrong places.</b> Mexico, Argentina and Nigeria have state lists, and many people write the state, but the postcode already places the address and mail arrives without it. Forcing it adds a step for nothing. In {{optional}} countries the region is worth offering and wrong to require.</p>
+
+    <h2>The three questions</h2>
+    <p>Every country needs three answers before its region field is right:</p>
+    <ol>
+      <li><b>Is there a region line at all?</b> If not, the field should disappear, with its label, and send nothing.</li>
+      <li><b>Which list, in which order?</b> The level that goes on an envelope, in the order people expect. Japan's 47 prefectures run north to south from Hokkaido; an alphabetical list opens with Aichi and makes every buyer hunt.</li>
+      <li><b>What is it called, and must it be filled in?</b> State, province, prefecture, county, parish, emirate. And required only where the post needs it.</li>
+    </ol>
+    <p>None of these is a coding question. Each answer is data, and the data has to come from somewhere you can check.</p>
+
+    <h2>Where the answers come from</h2>
+    <p>regionfield takes its lists from ISO 3166-2, through Debian's iso-codes, and its rules from Google's libaddressinput, the metadata behind address forms in Android and Chrome. Google's data says, for each country, which level appears on addresses, what it is called and whether it is required. ISO's data says what the regions are and what their codes are. Put together, they answer all three questions for every country.</p>
+    <p>Where the two sources and the real world disagree, a short list of reviewed overrides decides. Türkiye, for example, shows its 81 provinces even though Google leaves them out, because Turkish addresses end with the district and the province, and Turkish checkouts ask for both.</p>
+
+    <h2>What it looks like in a form</h2>
+<pre><code>&lt;script src="https://cdn.jsdelivr.net/npm/regionfield"&gt;&lt;/script&gt;
+
+&lt;select name="country" data-country&gt;&lt;/select&gt;
+&lt;select name="region" data-region&gt;&lt;/select&gt;</code></pre>
+    <p>Pick Germany and the region select disappears and is disabled, so it is neither submitted nor validated. Pick Japan and it becomes a required Prefecture list in the official order. Pick Mexico and it shows 32 states and lets the buyer skip it. The buyer still makes every choice; the form just asks the right question.</p>
+    <p>You can try exactly that, with the real script, in the <a href="{root}playground.html">playground</a>, or look up any country's rule on the <a href="{root}countries.html">countries page</a>.</p>
+  </article>
+</div></section>

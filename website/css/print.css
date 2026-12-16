@@ -1,0 +1,66 @@
+/* ---- print: the text and the tables, in black on white, without the moving parts ---- */
+@media print {
+  :root {
+    color-scheme: light;
+    --paper: #fff;
+    --raise: #fff;
+    --sunk: #fff;
+    --ink: #000;
+    --mut: #333;
+    --line: #bbb;
+  }
+  #field,
+  .skip,
+  .top,
+  .mnav,
+  .rf-ring,
+  .rf-dot,
+  .credbar,
+  .right,
+  .cta,
+  .install button,
+  [data-copy],
+  .hash,
+  footer .fgrid {
+    display: none !important;
+  }
+  body {
+    font-size: 11pt;
+  }
+  .band {
+    padding: 12pt 0;
+  }
+  .sgrid,
+  .split {
+    display: block;
+  }
+  .step {
+    min-height: 0;
+    opacity: 1;
+    padding: 8pt 0;
+  }
+  h1,
+  h2,
+  h3 {
+    break-after: avoid;
+  }
+  pre,
+  table,
+  .rules article,
+  .trust div,
+  details {
+    break-inside: avoid;
+  }
+  /* answers are opened for printing by site.js */
+  summary::after {
+    content: none;
+  }
+  /* where a link goes, for links that leave the page */
+  .prose a[href^='http']::after,
+  .rel a[href^='http']::after {
+    content: ' (' attr(href) ')';
+    font-size: 0.85em;
+    color: #333;
+    overflow-wrap: anywhere;
+  }
+}

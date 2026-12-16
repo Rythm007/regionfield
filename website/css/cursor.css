@@ -1,0 +1,54 @@
+/* ---- the cursor (js/cursor.js): a ring with a dot inside it, for mouse and trackpad only ---- */
+html.rf-cursor,
+html.rf-cursor * {
+  cursor: none !important;
+}
+html.rf-cursor
+  :is(
+    input:not([type='checkbox']):not([type='radio']):not([type='button']):not([type='submit']):not([type='reset']),
+    textarea,
+    [contenteditable=''],
+    [contenteditable='true']
+  ) {
+  cursor: text !important;
+}
+.rf-ring,
+.rf-dot {
+  position: fixed;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  z-index: 2147483646;
+  border-radius: 50%;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+/* the ring's size is set by the script, starting from the rest size */
+.rf-ring {
+  width: 30px;
+  height: 30px;
+  margin: -15px 0 0 -15px;
+  border: 1.5px solid var(--cursor-ink, #1d1b18);
+  transition:
+    opacity 0.2s,
+    background-color 0.22s,
+    border-color 0.22s;
+}
+.rf-dot {
+  width: 5px;
+  height: 5px;
+  margin: -2.5px 0 0 -2.5px;
+  background: var(--cursor-ink, #1d1b18);
+}
+html.rf-cursor-in .rf-ring,
+html.rf-cursor-in .rf-dot {
+  opacity: 1;
+}
+html.rf-cursor-hover .rf-ring {
+  background: var(--cursor-fill, rgba(79, 78, 46, 0.1));
+  border-color: var(--cursor-accent, #4f4e2e);
+}
+html.rf-cursor-typing .rf-ring,
+html.rf-cursor-typing .rf-dot {
+  opacity: 0;
+}

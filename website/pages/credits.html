@@ -1,0 +1,64 @@
+<!--{"title":"Credits","desc":"Who makes regionfield, why it exists, how it was built, and the projects and data it stands on.","search":"The credits page of regionfield: the story of why the library was made and how it was built, the person who maintains it, the open data and tools it is built on, and how to get your name on the list.","nav":"credits","credits":false,"anchors":true}-->
+<section class="band phead"><div class="wrap">
+  <h1>The people and projects behind regionfield.</h1>
+  <p class="lede">Why it exists, how it was built, and the open work it stands on. One person maintains it; thousands of people built the data under it.</p>
+</div></section>
+
+<section class="band tight"><div class="wrap">
+  <h2 class="kicker">Made by</h2>
+  <div class="people">
+    <a href="https://github.com/Rythm007"><span class="av av-rf">R</span><span>Rythm007<small>Creator and maintainer</small></span></a>
+    <a href="https://github.com/Rythm007/regionfield/issues/new/choose"><span class="av av-you">+</span><span>You<small>Report wrong data and your name goes here</small></span></a>
+  </div>
+</div></section>
+
+<section class="band sec"><div class="wrap split">
+  <div class="prose">
+    <h2 id="why">Why it exists</h2>
+    <p>Almost every checkout on the web asks for a "State". The field was designed for American addresses, copied into a template, and from there into most of the shops on the internet. A buyer in Berlin meets a required list of US states, or a list of the sixteen German states that Deutsche Post never reads. A buyer in Tokyo scrolls an alphabetical list for a prefecture that Japanese people know by its place in an official order. A buyer in Madrid is asked for an autonomous community when the envelope carries the province.</p>
+    <p>None of this is a coding mistake. Each one comes from the data: the list of regions a form offers, what the field is called, and whether it should be there at all. The open lists that most forms use were either out of date, the most installed one on npm was last released in 2017, or they listed every level a country has and left the form to guess which one goes on an address.</p>
+    <p>regionfield exists to answer those three questions for every country, from sources anyone can check, and to keep the answers current without anyone having to remember to.</p>
+
+    <h2 id="what">What it does, and what it leaves out</h2>
+    <p>For each of the {{countries}} countries and territories in ISO 3166-1 it knows which list of regions an address form should offer, what that field is called in the country, and whether it is required, optional or not used at all. It ships that as a small script that fixes a form with two attributes, as data functions for any framework, and as a server check for what the form sent.</p>
+    <p>It deliberately does not validate streets or postcodes, look addresses up, or call any service. It needs no network beyond the one small file for the country a visitor picks. That keeps it fast, private and easy to trust: there is nothing behind it that can go down or change without a new version.</p>
+
+    <h2 id="how">How it was built</h2>
+    <h3>The lists</h3>
+    <p>Every region code and name comes from ISO 3166-2 through Debian's iso-codes, the list most Linux systems use, packaged by pycountry. The update script downloads it from PyPI and checks its checksum before anything is built. Names stay in each country's own language: İstanbul, not Istanbul; Bayern, not Bavaria.</p>
+    <h3>The rules</h3>
+    <p>Which level goes on an address, what it is called and whether it is required come from Google's libaddressinput, the metadata behind Android and Chrome address forms. Where Google and the real world disagree, a short, reviewed override decides, and an override can record the ISO count it was written for, so the build stops when ISO changes that country and the override has to be looked at again. Türkiye shows its 81 provinces because Turkish addresses end with the province. China lists 31 divisions because Hong Kong, Macao and Taiwan have country codes of their own. Viet Nam's field is hidden until ISO publishes the 34 provinces of the 2025 merger.</p>
+    <h3>The checking</h3>
+    <p>Before the first release the data was compared, country by country, with seven other sources: Shopify's address data, Unicode CLDR, two popular open datasets on GitHub and npm, the old iso-3166-2 package, and the PyPI package that tracks ISO's online platform. Every difference is written down in the open with what regionfield does about it. Then come the tests: {{tests}} of them, 131 on the data and the functions and 77 in a real browser, one of which loads every country's file and checks the form it produces.</p>
+    <h3>The releases</h3>
+    <p>Releases are built and published by a public GitHub workflow, never from a laptop, and npm records provenance that links each version to the commit it came from. On the 3rd of every month another workflow fetches both sources again, rebuilds, runs everything and opens a pull request that lists each change in plain words. Nothing in the data changes without a record.</p>
+
+    <h2 id="principles">What it tries to stay</h2>
+    <ul>
+      <li><b>Small.</b> 7.5 KB of script, no dependencies, one country loaded at a time.</li>
+      <li><b>Plain.</b> Two attributes on two selects. No framework, no build step, no configuration file.</li>
+      <li><b>Current.</b> Updated from the source every month, with the reforms ISO has not caught up with listed where you can see them.</li>
+      <li><b>Honest about gaps.</b> Where the data is not good enough, the field is hidden and the reason is written down, rather than offering a list that is wrong.</li>
+    </ul>
+
+    <h2 id="data">The work it stands on</h2>
+    <div class="people near">
+      <a href="https://salsa.debian.org/iso-codes-team/iso-codes"><span class="av av-debian">D</span><span>Debian iso-codes<small>ISO 3166 codes and names, LGPL-2.1</small></span></a>
+      <a href="https://github.com/pycountry/pycountry"><span class="av av-pycountry">P</span><span>pycountry<small>Python packaging of iso-codes</small></span></a>
+      <a href="https://github.com/google/libaddressinput"><span class="av av-google">G</span><span>Google libaddressinput<small>Address rules per country, Apache-2.0</small></span></a>
+      <a href="https://github.com/unicode-org/cldr"><span class="av av-unicode">U</span><span>Unicode CLDR<small>Compared for names and codes</small></span></a>
+      <a href="https://github.com/Shopify/worldwide"><span class="av av-shopify">S</span><span>Shopify worldwide<small>Compared for address fields</small></span></a>
+      <a href="https://github.com/IBM/plex"><span class="av av-plex">P</span><span>IBM Plex<small>Text and code type, by Mike Abbink and Bold Monday, OFL</small></span></a>
+      <a href="https://github.com/noirblancrouge/YoungSerif"><span class="av av-young">Y</span><span>Young Serif<small>Headings, by Bastien Sozeau, OFL</small></span></a>
+    </div>
+
+    <h2 id="join">Getting your name here</h2>
+    <p>Most of what makes regionfield right is local knowledge: someone who knows that an address in their country never carries the region, or that a province was renamed last year. If you see a wrong list, a wrong label or a field that should not be there, <a href="https://github.com/Rythm007/regionfield/issues/new/choose">report it</a>. Fixes to the data, new languages for the field words and corrections to these pages all count, and everyone whose report changes the data is listed here.</p>
+  </div>
+  <aside aria-label="On this page">
+    <h2>On this page</h2>
+    <a href="#why">Why it exists</a><a href="#what">What it does</a><a href="#how">How it was built</a><a href="#principles">What it tries to stay</a><a href="#data">The work it stands on</a><a href="#join">Getting your name here</a>
+    <h2 class="next">Also</h2>
+    <a href="privacy.html">Privacy</a><a href="https://github.com/Rythm007/regionfield/blob/main/docs/sources.md">Where sources disagree</a>
+  </aside>
+</div></section>

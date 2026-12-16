@@ -5,3 +5,5 @@ test-results/
 .DS_Store
 *.tgz
 src/generated/
+website/_site/
+website/tools/.og/
