@@ -67,7 +67,13 @@ const facts = {
 };
 
 /* ---------- shared layout ---------- */
-const LOGO = `<svg class="lg" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#3b3f28"/><g transform="translate(-2 0)" fill="none" stroke="#a39a6e" stroke-width="8"><path d="M16 53V11"/><path d="M16 15H31a8 8 0 0 1 0 16H20"/><path d="M28 31L34 40"/><path d="M33.3 39.2C36 47 40 49.5 44.5 49.3C50 49 52.5 45 52.2 39C52 36 51.6 34 51 32.5"/><path d="M29.6 42.8L38.2 37.6" stroke="#3b3f28" stroke-width="1.5"/><path d="M52.5 27.5C48.5 22.5 46.5 19 46.5 15a6 6 0 0 1 12 0c0 4-2 7.5-6 12.5z" fill="#a39a6e" stroke="none"/><circle cx="52.5" cy="15" r="2.2" fill="#3b3f28" stroke="none"/></g></svg>`;
+/* The logo (L5): the letter R on a dark square, a planet rising in the top right with a pin
+   standing on it, and a low hill in the bottom left. The planet and the hill are drawn as paths
+   already cut to the rounded square, so the mark needs no clip-path ids and can appear many
+   times on a page. Pages place it with <!--LOGO class-->. */
+const LOGO_BODY = `<rect width="64" height="64" rx="15" fill="#3b3f28"/><path d="M32.06 0H49A15 15 0 0 1 64 15V31.94A34 34 0 0 1 32.06 0Z" fill="#535a3a"/><path d="M.06 50.34A15 15 0 0 0 14.91 64A25 25 0 0 0 .06 50.34Z" fill="#4a5033"/><g transform="translate(-2 0)" fill="none" stroke="#a39a6e" stroke-width="8"><path d="M16 53V11"/><path d="M16 15H31a8 8 0 0 1 0 16H20"/><path d="M28 31L34 40"/><path d="M33.3 39.2C36 47 40 49.5 44.5 49.3C50 49 52.5 45 52.2 39C52 36 51.6 34 51 32.5"/><path d="M29.6 42.8L38.2 37.6" stroke="#3b3f28" stroke-width="1.5"/></g><g transform="translate(49.5 25.5) scale(.92)"><path d="M0 0C-4 -5 -6 -8.5 -6 -12.5a6 6 0 0 1 12 0c0 4-2 7.5-6 12.5z" fill="#a39a6e"/><circle cy="-12.5" r="2.2" fill="#535a3a"/></g>`;
+const logo = (cls) => `<svg class="${cls}" viewBox="0 0 64 64" aria-hidden="true">${LOGO_BODY}</svg>`;
+const LOGO = logo('lg');
 const NAV = [
   ['playground', 'playground.html', 'Playground'],
   ['countries', 'countries.html', 'Countries'],
@@ -277,11 +283,13 @@ rmSync(out, { recursive: true, force: true });
 mkdirSync(join(out, 'assets'), { recursive: true });
 
 const fill = (text, local) =>
-  text.replace(/\{\{(\w+)\}\}/g, (_, k) => {
-    const v = k in local ? local[k] : facts[k];
-    if (v === undefined) throw new Error(`unknown fact {{${k}}}`);
-    return esc(v);
-  });
+  text
+    .replace(/<!--LOGO ([\w-]+)-->/g, (_, cls) => logo(cls))
+    .replace(/\{\{(\w+)\}\}/g, (_, k) => {
+      const v = k in local ? local[k] : facts[k];
+      if (v === undefined) throw new Error(`unknown fact {{${k}}}`);
+      return esc(v);
+    });
 
 const walk = (dir) =>
   readdirSync(dir).flatMap((f) => (statSync(join(dir, f)).isDirectory() ? walk(join(dir, f)) : [join(dir, f)]));
